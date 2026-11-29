@@ -127,9 +127,9 @@ select:focus, input:focus, textarea:focus {
 @media (max-width: 639px) {
   .grid-properties { grid-template-columns: 1fr; gap: 16px; }
 }
-/* Home: seis en escritorio y tablet, tres en móvil (ver PropiedadesHome) */
+/* Home: seis en escritorio y tablet, cuatro (2×2) en móvil (ver PropiedadesHome) */
 @media (max-width: 639px) {
-  .home-destacados > :nth-child(n+4) { display: none; }
+  .home-destacados > :nth-child(n+5) { display: none; }
 }
 
 /* ── Ecosistema de servicios ───────────────────────────────────

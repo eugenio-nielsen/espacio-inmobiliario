@@ -8,9 +8,8 @@ import type { PropertyCardData } from "@/lib/types";
  * Grilla de propiedades de la home: seis y un botón al listado.
  *
  * Llegan TOPE_HOME (6): dos filas en escritorio, tres en tablet. En móvil
- * el CSS de .home-destacados deja tres, porque cada tarjeta ocupa casi una
- * pantalla y seis alejarían todo lo que viene después. El resto queda en
- * /propiedades.
+ * van de a dos con la tarjeta resumida (ver tarjeta-propiedad.css) y se
+ * muestran cuatro. El resto queda en /propiedades.
  */
 export default function PropiedadesHome({
   iniciales,

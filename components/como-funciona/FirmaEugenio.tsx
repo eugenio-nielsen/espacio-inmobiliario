@@ -32,15 +32,15 @@ export default function FirmaEugenio() {
   }, []);
 
   return (
-    <div ref={ref} style={{ textAlign: "center" }}>
+    <div ref={ref} className="cf-fe" style={{ textAlign: "center" }}>
       {/* Sello compartido con el footer: la misma pieza en los dos
           lugares es lo que la vuelve reconocible (components/SelloEN.tsx) */}
-      <div style={{ display: "flex", justifyContent: "center", marginBottom: 34 }}>
+      <div className="cf-fe-sello" style={{ display: "flex", justifyContent: "center", marginBottom: 34 }}>
         <SelloEN size={168} tono="claro" />
       </div>
 
       {/* ── Nombre + firma dibujada ──────────────────────────── */}
-      <h2 style={{
+      <h2 className="cf-fe-nombre" style={{
         fontFamily: "var(--font-display)", fontWeight: 600,
         fontSize: "clamp(30px,5vw,50px)", lineHeight: 1.05,
         letterSpacing: "-.03em", color: "var(--navy-800)", margin: "0 0 4px",
@@ -52,7 +52,7 @@ export default function FirmaEugenio() {
         <FirmaTrazo />
       </div>
 
-      <p style={{
+      <p className="cf-fe-rol" style={{
         fontFamily: "var(--font-sans)", fontSize: 11, fontWeight: 500,
         letterSpacing: ".28em", textTransform: "uppercase",
         color: "var(--gold-700)", margin: "-8px 0 0",

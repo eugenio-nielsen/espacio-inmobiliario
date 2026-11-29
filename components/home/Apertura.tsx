@@ -76,7 +76,7 @@ export default function Apertura({ logueado }: { logueado: boolean }) {
             <SelloEN size={236} tono="oscuro" etiqueta="" className="ap-sello" />
           </div>
           <p className="ap-marca-pie">
-            Del primer contacto <em>a la escritura</em>
+            Asesoramiento Inmobiliario <em>Integral</em>
           </p>
         </div>
       </div>

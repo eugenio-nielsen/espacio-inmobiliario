@@ -6,7 +6,7 @@ import FadeIn from "@/components/ui/FadeIn";
 import Indice, { type ItemIndice } from "@/components/ui/Indice";
 import Motas from "@/components/como-funciona/Motas";
 import Escalera from "@/components/vender/Escalera";
-import AsesoriaContacto from "@/components/precios/AsesoriaContacto";
+import BloqueContacto from "@/components/como-funciona/BloqueContacto";
 import {
   BadgeCheck, ShieldCheck, MessageSquare, CalendarClock,
   Users, Scale, LineChart, ArrowRight,
@@ -131,30 +131,8 @@ export default function VenderPage() {
         </div>
       </section>
 
-      {/* ══ Contacto ══════════════════════════════════════════ */}
-      <section
-        id="contacto"
-        className="hm-sect"
-        style={{ background: "var(--cream)", borderTop: "1px solid var(--gold-200)", scrollMarginTop: 80 }}
-      >
-        <div style={{ maxWidth: "var(--container)", margin: "0 auto" }}>
-          <FadeIn direction="up">
-            <div className="hm-concepto" style={{ marginBottom: "clamp(22px,3.5vw,34px)" }}>
-              <span className="es-eyebrow" style={{ display: "block", marginBottom: 10 }}>
-                Conversemos
-              </span>
-              <h2>Contanos sobre tu propiedad</h2>
-              <p>
-                Te contamos cuánto puede valer y cómo podemos acompañarte
-                en la venta. Sin compromiso.
-              </p>
-            </div>
-          </FadeIn>
-          <FadeIn direction="up" delay={110}>
-            <AsesoriaContacto motivo="vender" />
-          </FadeIn>
-        </div>
-      </section>
+      {/* ══ Contacto · Eugenio y el formulario ═════════════════ */}
+      <BloqueContacto motivo="vender" />
 
       <Footer />
     </div>

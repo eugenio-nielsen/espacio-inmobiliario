@@ -383,7 +383,10 @@
   .rs { padding-top: 64px; }
   .rs-in { padding: 0 18px; }
   .rs-t { margin: 16px 0 20px; }
-  .rs-cita { margin: 24px 0 30px; padding-left: 16px; }
+  /* En móvil la carta va sin el párrafo ni el enlace a WhatsApp:
+     título, cita y un solo botón */
+  .rs-lead, .rs-cta-texto { display: none; }
+  .rs-cita { margin: 0 0 30px; padding-left: 16px; }
   .rs-ctas { flex-direction: column; align-items: flex-start; gap: 6px; }
   .rs-cta-lleno { width: 100%; padding: 16px 20px; }
   .rs-doc-wrap { margin-top: 104px; }

@@ -138,7 +138,7 @@ export default function TarjetaPropiedad({
         {datos.length > 0 && (
           <dl className="tp-datos">
             {datos.slice(0, 4).map(d => (
-              <div key={d.l}>
+              <div key={d.l} className={d.l === "Cubiertos" ? "tp-dato-cub" : d.l === "Totales" || d.l === "Superficie" ? "tp-dato-m2" : undefined}>
                 <dt>{abreviar ? d.c : d.l}</dt>
                 <dd>{d.v}</dd>
               </div>

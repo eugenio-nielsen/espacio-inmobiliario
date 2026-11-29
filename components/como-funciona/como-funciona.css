@@ -69,3 +69,34 @@
 .cf-persona-form header { margin-bottom: 24px; }
 .cf-persona-form .cf-h2 { margin: 18px 0 12px; font-size: clamp(24px, 2.6vw, 32px); color: var(--navy-800); }
 .cf-persona-form .cf-lead { margin: 0; color: var(--ink-600); }
+
+.cf-mail-corto { display: none; }
+
+/* ── Contacto en móvil: sello al lado del nombre, botones de a dos y
+   formulario más corto. Los !important pisan estilos en línea (y el
+   de .cf-sect en globals.css). */
+@media (max-width: 640px) {
+  .cf-sect#contacto { padding: 30px 18px !important; }
+  .cf-persona { gap: 20px; }
+  .cf-fe { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; align-content: center; text-align: left !important; }
+  .cf-fe-sello { grid-row: 1 / span 3; align-self: center; margin: 0 !important; --sello-size: 84px; }
+  .cf-fe-nombre { align-self: end; font-size: 26px !important; margin: 0 !important; }
+  .cf-fe .cf-firma { width: 100%; max-width: 170px !important; margin: 0 !important; }
+  .cf-fe .cf-firma svg { max-width: 100%; height: auto; }
+  .cf-fe-rol { font-size: 9.5px !important; letter-spacing: .16em !important; margin: 0 !important; }
+  .cf-persona-cita { margin-top: 16px; }
+  .cf-persona-cita p { font-size: 15.5px; line-height: 1.5; }
+  .cf-persona-enlaces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .cf-persona-enlaces a { justify-content: center; padding: 12px 8px !important; }
+  .cf-mail-largo { display: none; }
+  .cf-mail-corto { display: inline; }
+  .cf-persona-form { padding: 18px 16px; }
+  .cf-persona-form header { margin-bottom: 14px; }
+  .cf-persona-form .cf-h2 { margin: 10px 0 6px; font-size: 21px; }
+  .cf-persona-form .cf-lead { font-size: 13.5px; line-height: 1.5; }
+  .cf-persona-form .asesoria-grid { gap: 8px !important; margin-bottom: 8px !important; }
+  .cf-persona-form input, .cf-persona-form textarea { padding: 10px 12px !important; margin-bottom: 0; }
+  .cf-persona-form input:not(.asesoria-grid input) { margin-bottom: 8px !important; }
+  .cf-persona-form .asesoria-grid input { margin-bottom: 0 !important; }
+  .cf-persona-form textarea { min-height: 84px !important; margin-bottom: 8px !important; }
+}
