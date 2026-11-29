@@ -35,7 +35,8 @@ async function subirEnOrden(supabase: Awaited<ReturnType<typeof createClient>>, 
     const path = `${userId}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage
       .from("property-photos")
-      .upload(path, file, { contentType: file.type });
+      // El nombre es único y nunca se pisa: el navegador puede guardarla un año
+      .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
     if (error) { urls.push(null); continue; }
     const { data: { publicUrl } } = supabase.storage
       .from("property-photos")

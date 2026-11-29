@@ -105,7 +105,7 @@ export async function uploadBlogImage(dataUrl: string, filename: string): Promis
     const ext = (filename.split(".").pop() || "jpg").toLowerCase();
     const path = `${crypto.randomUUID()}.${ext}`;
 
-    const { error } = await admin.storage.from("blog-images").upload(path, buffer, { contentType, upsert: false });
+    const { error } = await admin.storage.from("blog-images").upload(path, buffer, { contentType, upsert: false, cacheControl: "31536000" });
     if (error) return { ok: false, error: error.message };
 
     const { data } = admin.storage.from("blog-images").getPublicUrl(path);

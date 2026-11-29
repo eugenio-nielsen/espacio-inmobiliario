@@ -7,10 +7,11 @@ interface Props {
 export default function Logo({ className = "h-10 w-auto" }: Props) {
   return (
     <Image
-      src="/logo.png"
+      // Versión liviana de public/logo.png (scripts/optimizar-imagenes.mjs)
+      src="/img/logo.webp"
       alt="Espacio Inmobiliario"
-      width={180}
-      height={60}
+      width={240}
+      height={209}
       className={className}
       // Siempre arriba del pliegue. Sin prioridad alta: es chico y no
       // tiene que competir con la foto principal de cada página.

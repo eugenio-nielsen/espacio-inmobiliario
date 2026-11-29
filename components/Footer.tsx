@@ -12,7 +12,9 @@ import { WHATSAPP, TELEFONO_TEXTO } from "@/lib/contacto";
 const EMAIL = "eugenio@espacioinmobiliario.com.ar";
 
 
-const ESPACIO: [string, string][] = [
+// El tercer dato es el nombre para lectores de pantalla, cuando el texto solo
+// no alcanza para distinguir el destino de otro enlace igual
+const ESPACIO: [string, string, string?][] = [
   ["Quiénes somos", "/sobre-nosotros"],
   ["Cómo funciona", "/como-funciona"],
   ["Vender mi propiedad", "/vender"],
@@ -20,7 +22,7 @@ const ESPACIO: [string, string][] = [
   ["Blog", "/blog"],
   ["Tertulia Inmobiliaria (foro)", "/foro"],
   ["Cátedra Inmobiliaria", "/catedra"],
-  ["Publicar gratis", "/auth/registro"],
+  ["Publicar gratis", "/auth/registro", "Publicar gratis: crear mi cuenta"],
   ["Ingresar", "/auth/login"],
 ];
 
@@ -198,8 +200,8 @@ export default function Footer() {
 
         <div className="pie-col">
           <h3 className="pie-h">Espacio</h3>
-          {ESPACIO.map(([texto, href]) => (
-            <Link key={href} className="pie-link" href={href}>{texto}</Link>
+          {ESPACIO.map(([texto, href, nombre]) => (
+            <Link key={href} className="pie-link" href={href} aria-label={nombre}>{texto}</Link>
           ))}
         </div>
       </nav>

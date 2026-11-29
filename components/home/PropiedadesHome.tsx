@@ -23,7 +23,9 @@ export default function PropiedadesHome({
       <div className="grid-properties home-destacados">
         {iniciales.map((p, i) => (
           <FadeIn key={p.id} delay={(i % 3) * 110} direction="up">
-            <TarjetaPropiedad property={p} priority={i < 3} />
+            {/* Sin prioridad: en la home quedan debajo de la portada y no
+                tienen que competir con ella por la conexión */}
+            <TarjetaPropiedad property={p} />
           </FadeIn>
         ))}
       </div>

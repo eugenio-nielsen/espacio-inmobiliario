@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import "./explainer.css";
 
 /**
  * El explainer de la home y de la portada de /como-funciona. Pesa ~15 MB: no
  * se descarga hasta que alguien le da play (preload="none"); mientras tanto
- * se ve el póster.
+ * se ve el póster, que tampoco se pide hasta que el video está por entrar en
+ * pantalla (el atributo poster no admite loading="lazy").
  *
  * CAPITULOS: segundos en que empieza cada parte. Salen del render
  * (promo/explainer/render.mjs imprime los tiempos de cada escena): si se
@@ -26,6 +27,18 @@ export default function ExplainerVideo() {
   const ref = useRef<HTMLVideoElement>(null);
   const [iniciado, setIniciado] = useState(false);
   const [activo, setActivo] = useState<number | null>(null);
+  const [cerca, setCerca] = useState(false);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const observador = new IntersectionObserver(
+      ([entrada]) => { if (entrada.isIntersecting) { setCerca(true); observador.disconnect(); } },
+      { rootMargin: "600px" },
+    );
+    observador.observe(v);
+    return () => observador.disconnect();
+  }, []);
 
   function reproducir(desde?: number) {
     const v = ref.current;
@@ -53,7 +66,7 @@ export default function ExplainerVideo() {
             controls={iniciado}
             playsInline
             preload="none"
-            poster="/video/explainer-poster.jpg"
+            poster={cerca ? "/video/explainer-poster.webp" : undefined}
             aria-label="Recorrido por Espacio Inmobiliario: crear la cuenta, publicar, buscar propiedades, tasar y gestionar tu panel"
             onPlay={() => setIniciado(true)}
             onTimeUpdate={alAvanzar}

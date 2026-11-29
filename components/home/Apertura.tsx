@@ -35,7 +35,7 @@ export default function Apertura({ logueado }: { logueado: boolean }) {
       <div className="ap-fondo" aria-hidden="true">
         <div className="ap-deriva">
           <Image
-            src="/hero-bg.png"
+            src="/img/portada.webp"
             alt=""
             fill
             // `priority` está deprecado en Next 16

@@ -200,6 +200,8 @@
   transition: opacity .45s var(--ease-out), transform .45s var(--ease-out), visibility .45s;
 }
 .ap-panel[data-activo="false"] { opacity: 0; transform: translateY(6px); visibility: hidden; }
+/* El buscador ocupa todo el alto de su panel */
+.ap-panel-comprar { display: grid; }
 
 .ap-buscar {
   display: grid;

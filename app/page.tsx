@@ -112,6 +112,8 @@ export default async function HomePage() {
       {/* ── Las cuatro puertas ─────────────────────────────────── */}
       <section className="hm-sect" style={{ background: "var(--cream)", borderBottom: "1px solid var(--gold-200)" }}>
         <div style={{ maxWidth: "var(--container)", margin: "0 auto" }}>
+          {/* Solo para lectores de pantalla: sin él se salta del h1 a los h3 */}
+          <h2 className="sr-only">¿Por dónde querés empezar?</h2>
           <Caminos />
         </div>
       </section>

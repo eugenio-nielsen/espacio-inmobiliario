@@ -109,7 +109,7 @@ export async function subirFotos(carpeta: string, files: File[]): Promise<string
   const urls: string[] = [];
   for (const f of files) {
     const path = `${carpeta}/${crypto.randomUUID()}.${EXTENSION[f.type]}`;
-    const { error } = await storage.upload(path, f, { contentType: f.type });
+    const { error } = await storage.upload(path, f, { contentType: f.type, cacheControl: "31536000" });
     if (error) {
       console.error("Foro · subirFotos:", error.message);
       continue;

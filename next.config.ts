@@ -23,17 +23,24 @@ const nextConfig: NextConfig = {
     ];
   },
   // Avisa en cada página que existe /llms.txt y que la describe
-  // (https://llmstxt.org). Se excluyen los recursos de Next, la API y los
+  // (https://llmstxt.org), y no deja que otro sitio la muestre dentro de un
+  // iframe (clickjacking). Se excluyen los recursos de Next, la API y los
   // archivos con extensión (imágenes, sitemap, el propio llms.txt).
   async headers() {
     return [
       {
         source: "/((?!_next/|api/)[^.]*)",
-        headers: [{ key: "Link", value: '</llms.txt>; rel="describedby"' }],
+        headers: [
+          { key: "Link", value: '</llms.txt>; rel="describedby"' },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
       },
     ];
   },
   experimental: {
+    // El CSS viaja dentro del HTML: antes de pintar, el navegador esperaba
+    // unas diez hojas aparte. Si algo se ve mal, quitar esta línea.
+    inlineCss: true,
     serverActions: {
       bodySizeLimit: "10mb",
     },

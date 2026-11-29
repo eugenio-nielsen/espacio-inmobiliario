@@ -100,7 +100,7 @@ export default async function PublicarPage() {
       {/* ── Apertura: la promesa y el alta, juntas ─────────────── */}
       <section className="pr-apertura" aria-labelledby="pr-titulo">
         <div className="pr-fondo" aria-hidden="true">
-          <Image src="/hero-bg.png" alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="pr-foto" />
+          <Image src="/img/portada.webp" alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="pr-foto" />
         </div>
         <div className="pr-velo" aria-hidden="true" />
         <Guilloche id="pr-gq" className="pr-gq" />

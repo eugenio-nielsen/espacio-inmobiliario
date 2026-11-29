@@ -80,35 +80,36 @@ export default function FichaHome({ logueado }: { logueado: boolean }) {
 
       <div className="ap-hoja">
         {/* ── Comprar: el buscador ─────────────────────────────── */}
-        <form
+        <div
           id="ap-panel-comprar"
           role="tabpanel"
           aria-labelledby="ap-tab-comprar"
-          className="ap-panel ap-buscar"
+          className="ap-panel ap-panel-comprar"
           data-activo={modo === "comprar"}
           inert={modo !== "comprar"}
-          onSubmit={buscar}
         >
-          <label className="ap-campo ap-campo-tipo">
-            <span className="ap-rotulo">Tipo</span>
-            <select value={tipo} onChange={e => setTipo(e.target.value)}>
-              {TIPOS.map(t => <option key={t.v} value={t.v}>{t.t}</option>)}
-            </select>
-          </label>
-          <label className="ap-campo ap-campo-zona">
-            <span className="ap-rotulo">Zona o barrio</span>
-            <input
-              value={zona}
-              onChange={e => setZona(e.target.value)}
-              placeholder="Palermo, San Isidro, Escobar…"
-              enterKeyHint="search"
-            />
-          </label>
-          <button type="submit" className="ap-boton">
-            <Search size={15} strokeWidth={2} />
-            Buscar
-          </button>
-        </form>
+          <form className="ap-buscar" onSubmit={buscar}>
+            <label className="ap-campo ap-campo-tipo">
+              <span className="ap-rotulo">Tipo</span>
+              <select value={tipo} onChange={e => setTipo(e.target.value)}>
+                {TIPOS.map(t => <option key={t.v} value={t.v}>{t.t}</option>)}
+              </select>
+            </label>
+            <label className="ap-campo ap-campo-zona">
+              <span className="ap-rotulo">Zona o barrio</span>
+              <input
+                value={zona}
+                onChange={e => setZona(e.target.value)}
+                placeholder="Palermo, San Isidro, Escobar…"
+                enterKeyHint="search"
+              />
+            </label>
+            <button type="submit" className="ap-boton">
+              <Search size={15} strokeWidth={2} />
+              Buscar
+            </button>
+          </form>
+        </div>
 
         {/* ── Vender: publicar, tasar o acompañarse ────────────────── */}
         <div
