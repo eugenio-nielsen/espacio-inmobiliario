@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildPropertyUrl } from "@/lib/utils/urls";
 import { BARRIO_PAGES, TIPO_PAGES } from "@/lib/barrios";
+import { LANDINGS_COMPRA } from "@/lib/landings";
 import { CATEGORIAS } from "@/lib/foro/categorias";
 import { temasParaSitemap } from "@/lib/foro/data";
 import { urlTema } from "@/lib/foro/texto";
@@ -40,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // anunciarla acá mandaba señales contradictorias a los buscadores.
     ["/terminos", 0.3],
     ["/privacidad", 0.3],
+    ...LANDINGS_COMPRA.map((l): [string, number] => [`/comprar/${l.slug}`, 0.7]),
   ]);
 
   try {

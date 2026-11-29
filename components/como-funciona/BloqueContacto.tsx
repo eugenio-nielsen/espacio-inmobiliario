@@ -6,10 +6,25 @@ import "./como-funciona.css";
 
 /**
  * Quién está detrás, y cómo escribirle: Eugenio a la izquierda y el
- * formulario a la derecha. Lo comparten /como-funciona y /vender.
- * `motivo`: id de lib/motivos.ts para etiquetar la consulta.
+ * formulario a la derecha. Lo comparten /como-funciona, /vender y las
+ * landings de compra.
+ * `motivo`: id de lib/motivos.ts para etiquetar la consulta. Los textos
+ * vienen pensados para quien vende; las landings los cambian.
  */
-export default function BloqueContacto({ motivo }: { motivo?: string } = {}) {
+export default function BloqueContacto({
+  motivo,
+  titulo = "No te vendemos nada. Hablemos de tu propiedad",
+  bajada = "Escribime y te cuento cómo podemos ayudarte a vender. Sin compromiso.",
+  placeholder,
+  whatsappTexto,
+}: {
+  motivo?: string;
+  titulo?: string;
+  bajada?: string;
+  placeholder?: string;
+  /** Mensaje que aparece escrito al abrir WhatsApp. */
+  whatsappTexto?: string;
+} = {}) {
   return (
     <section
       id="contacto"
@@ -39,7 +54,7 @@ export default function BloqueContacto({ motivo }: { motivo?: string } = {}) {
           <Reveal delay={220}>
             <div className="cf-persona-enlaces">
               <a
-                href={`https://wa.me/${WHATSAPP}`}
+                href={`https://wa.me/${WHATSAPP}${whatsappTexto ? `?text=${encodeURIComponent(whatsappTexto)}` : ""}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -74,13 +89,11 @@ export default function BloqueContacto({ motivo }: { motivo?: string } = {}) {
           <div className="cf-persona-form">
             <header>
               <span className="cf-label cf-label-dark">Conversemos</span>
-              <h2 className="cf-h2">No te vendemos nada. Hablemos de tu propiedad</h2>
-              <p className="cf-lead">
-                Escribime y te cuento cómo podemos ayudarte a vender. Sin compromiso.
-              </p>
+              <h2 className="cf-h2">{titulo}</h2>
+              <p className="cf-lead">{bajada}</p>
             </header>
             {/* El botón de WhatsApp ya está al lado, junto a la firma */}
-            <AsesoriaContacto motivo={motivo} conWhatsApp={false} />
+            <AsesoriaContacto motivo={motivo} conWhatsApp={false} placeholder={placeholder} />
           </div>
         </Reveal>
       </div>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Check, Send } from "lucide-react";
 import { enviarConsultaAsesoria } from "@/lib/actions/asesoria";
 import { enviarEventoGA } from "@/lib/analytics";
+import { completarOrigen } from "@/lib/origen";
 
 import { WHATSAPP } from "@/lib/contacto";
 
@@ -14,8 +15,13 @@ const inp: React.CSSProperties = {
 
 /** `motivo`: id de lib/motivos.ts. Etiqueta el lead en el asunto del
     mail cuando el formulario vive en una página de tema definido.
-    `conWhatsApp`: false cuando al lado ya hay un botón de WhatsApp. */
-export default function AsesoriaContacto({ motivo, conWhatsApp = true }: { motivo?: string; conWhatsApp?: boolean } = {}) {
+    `conWhatsApp`: false cuando al lado ya hay un botón de WhatsApp.
+    `placeholder`: qué pedir en el mensaje. */
+export default function AsesoriaContacto({
+  motivo,
+  conWhatsApp = true,
+  placeholder = "Contanos sobre tu propiedad y en qué te podemos ayudar *",
+}: { motivo?: string; conWhatsApp?: boolean; placeholder?: string } = {}) {
   const [form, setForm] = useState({ nombre: "", email: "", telefono: "", mensaje: "", website: "" });
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +31,14 @@ export default function AsesoriaContacto({ motivo, conWhatsApp = true }: { motiv
     if (!form.nombre || !form.email || !form.mensaje) { setError("Completá nombre, email y mensaje."); return; }
     setError(null);
     startTransition(async () => {
-      const r = await enviarConsultaAsesoria({ ...form, motivo });
+      // Desde qué página escribe y de qué campaña vino (va en el mail)
+      const origen = new FormData();
+      completarOrigen(origen);
+      origen.set("pagina", window.location.pathname);
+      const r = await enviarConsultaAsesoria({
+        ...form, motivo,
+        origen: Object.fromEntries(origen) as Record<string, string>,
+      });
       if (r.ok) {
         setSent(true);
         enviarEventoGA("consulta_servicio", { servicio: "asesoria", motivo });
@@ -59,7 +72,7 @@ export default function AsesoriaContacto({ motivo, conWhatsApp = true }: { motiv
         <input style={inp} placeholder="Email *" type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
       </div>
       <input style={{ ...inp, marginBottom: 12 }} placeholder="Teléfono / WhatsApp (opcional)" value={form.telefono} onChange={e => setForm(f => ({ ...f, telefono: e.target.value }))} />
-      <textarea style={{ ...inp, marginBottom: 12, resize: "vertical", minHeight: 110 }} placeholder="Contanos sobre tu propiedad y en qué te podemos ayudar *" value={form.mensaje} onChange={e => setForm(f => ({ ...f, mensaje: e.target.value }))} />
+      <textarea style={{ ...inp, marginBottom: 12, resize: "vertical", minHeight: 110 }} placeholder={placeholder} value={form.mensaje} onChange={e => setForm(f => ({ ...f, mensaje: e.target.value }))} />
 
       {error && <p style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "#DC2626", background: "#FEF2F2", borderRadius: 8, padding: "10px 14px", margin: "0 0 12px" }}>{error}</p>}
 

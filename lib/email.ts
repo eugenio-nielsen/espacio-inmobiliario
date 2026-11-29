@@ -329,6 +329,8 @@ export async function sendAsesoriaLead(data: {
   mensaje: string;
   /** Qué vino a resolver: vender, comprar, invertir u otra consulta. */
   motivo?: string;
+  /** Página y campaña desde la que escribió, como pares rótulo-valor. */
+  origen?: [string, string][];
 }) {
   if (!process.env.RESEND_API_KEY) return;
 
@@ -357,6 +359,10 @@ export async function sendAsesoriaLead(data: {
 
       <p style="${styles.label}">Mensaje</p>
       <p style="${styles.message}">"${escHtml(data.mensaje)}"</p>
+      ${data.origen?.length ? `
+      <div style="${styles.card}">
+        ${data.origen.map(([k, v]) => `<p style="${styles.label}">${k}</p><p style="${styles.value}">${escHtml(v)}</p>`).join("")}
+      </div>` : ""}
     </div>
   `);
 

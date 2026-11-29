@@ -360,31 +360,31 @@
    Solo foto, lugar, título, precio, datos en una línea y el sello si
    lo tiene. El resto se ve en la ficha. El listado no cambia. */
 @media (max-width: 639px) {
-  .grid-properties.home-destacados { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .home-destacados > * { min-width: 0; }
-  .home-destacados .tp-galeria { aspect-ratio: 4 / 3; }
-  .home-destacados .tp-contador { display: none; }
-  .home-destacados .tp-insignias { top: 7px; left: 7px; right: 7px; flex-wrap: wrap; gap: 4px; }
-  .home-destacados .tp-insignia { padding: 3px 7px; font-size: 8.5px; letter-spacing: .1em; }
-  .home-destacados .tp-marcas { left: 8px; right: 8px; bottom: 7px; }
-  .home-destacados .tp-cuerpo { padding: 10px 10px 0; }
-  .home-destacados .tp-lugar { display: block; margin-bottom: 5px; font-size: 9px; letter-spacing: .1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .home-destacados .tp-lugar i { margin: 0 4px; }
-  .home-destacados .tp-titulo { font-size: 13.5px; margin-bottom: 7px; }
-  .home-destacados .tp-precio { font-size: 17px; }
-  .home-destacados .tp-m2,
-  .home-destacados .tp-expensas,
-  .home-destacados .tp-rasgos { display: none; }
-  .home-destacados .tp-datos { display: flex; flex-wrap: wrap; column-gap: 8px; margin: 5px 0 0; padding-bottom: 10px; border: 0; }
-  .home-destacados .tp-datos > div { flex-direction: row-reverse; align-items: baseline; gap: 3px; padding: 0; border: 0; }
-  .home-destacados .tp-datos > .tp-dato-cub,
-  .home-destacados .tp-datos > .tp-dato-m2 dt { display: none; }
-  .home-destacados .tp-datos dd { font-size: 11.5px; }
-  .home-destacados .tp-datos dt { font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: lowercase; }
-  .home-destacados .tp-pie { margin: auto -10px 0; padding: 8px 10px; border-top: 1px solid var(--line-100); }
-  .home-destacados .tp-pie:not(:has(.tp-sello)),
-  .home-destacados .tp-ver { display: none; }
-  .home-destacados .tp-sello { font-size: 10.5px; white-space: normal; line-height: 1.3; }
+  .grid-properties:is(.home-destacados, .ld-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  :is(.home-destacados, .ld-grid) > * { min-width: 0; }
+  :is(.home-destacados, .ld-grid) .tp-galeria { aspect-ratio: 4 / 3; }
+  :is(.home-destacados, .ld-grid) .tp-contador { display: none; }
+  :is(.home-destacados, .ld-grid) .tp-insignias { top: 7px; left: 7px; right: 7px; flex-wrap: wrap; gap: 4px; }
+  :is(.home-destacados, .ld-grid) .tp-insignia { padding: 3px 7px; font-size: 8.5px; letter-spacing: .1em; }
+  :is(.home-destacados, .ld-grid) .tp-marcas { left: 8px; right: 8px; bottom: 7px; }
+  :is(.home-destacados, .ld-grid) .tp-cuerpo { padding: 10px 10px 0; }
+  :is(.home-destacados, .ld-grid) .tp-lugar { display: block; margin-bottom: 5px; font-size: 9px; letter-spacing: .1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(.home-destacados, .ld-grid) .tp-lugar i { margin: 0 4px; }
+  :is(.home-destacados, .ld-grid) .tp-titulo { font-size: 13.5px; margin-bottom: 7px; }
+  :is(.home-destacados, .ld-grid) .tp-precio { font-size: 17px; }
+  :is(.home-destacados, .ld-grid) .tp-m2,
+  :is(.home-destacados, .ld-grid) .tp-expensas,
+  :is(.home-destacados, .ld-grid) .tp-rasgos { display: none; }
+  :is(.home-destacados, .ld-grid) .tp-datos { display: flex; flex-wrap: wrap; column-gap: 8px; margin: 5px 0 0; padding-bottom: 10px; border: 0; }
+  :is(.home-destacados, .ld-grid) .tp-datos > div { flex-direction: row-reverse; align-items: baseline; gap: 3px; padding: 0; border: 0; }
+  :is(.home-destacados, .ld-grid) .tp-datos > .tp-dato-cub,
+  :is(.home-destacados, .ld-grid) .tp-datos > .tp-dato-m2 dt { display: none; }
+  :is(.home-destacados, .ld-grid) .tp-datos dd { font-size: 11.5px; }
+  :is(.home-destacados, .ld-grid) .tp-datos dt { font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: lowercase; }
+  :is(.home-destacados, .ld-grid) .tp-pie { margin: auto -10px 0; padding: 8px 10px; border-top: 1px solid var(--line-100); }
+  :is(.home-destacados, .ld-grid) .tp-pie:not(:has(.tp-sello)),
+  :is(.home-destacados, .ld-grid) .tp-ver { display: none; }
+  :is(.home-destacados, .ld-grid) .tp-sello { font-size: 10.5px; white-space: normal; line-height: 1.3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
