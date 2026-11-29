@@ -57,7 +57,7 @@ export default function Apertura({ logueado }: { logueado: boolean }) {
           </p>
 
           <h1 id="ap-titulo" className="ap-t">
-            <span className="ap-corte"><span>Encontrá Propiedades</span></span>{" "}
+            <span className="ap-corte"><span>Encontrá <br className="ap-salto" />Propiedades</span></span>{" "}
             <span className="ap-corte"><em>Dueño Directo.</em></span>
           </h1>
 

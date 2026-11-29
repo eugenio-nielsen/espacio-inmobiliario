@@ -120,6 +120,10 @@
 }
 .ap-corte + .ap-corte > * { animation-delay: .72s; }
 .ap-t em { font-style: italic; font-weight: 500; color: var(--gold-300); }
+/* En pantallas angostas "Propiedades" baja siempre de renglón: así la
+   fuente provisoria y la definitiva parten el título igual y nada salta
+   cuando termina de cargar */
+@media (min-width: 426px) { .ap-salto { display: none; } }
 
 .ap-lead {
   margin: 0;
@@ -433,6 +437,8 @@
 @keyframes ap-aparece { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ap-entra { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes ap-sube { from { transform: translateY(108%); } to { transform: none; } }
+@keyframes ap-asienta { from { transform: translateY(14px); } to { transform: none; } }
+@keyframes ap-apoya { from { transform: scale(1.18); } to { transform: none; } }
 @keyframes ap-traza { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes ap-traza-centro { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
 @keyframes ap-guilloche { from { opacity: 0; } to { opacity: .34; } }
@@ -487,6 +493,21 @@
       linear-gradient(0deg, var(--navy-900) 0%, rgba(10,32,56,0) 24%);
   }
   .ap-luz { background: radial-gradient(ellipse 60% 30% at 18% 8%, rgba(185,159,102,.2), transparent 70%); }
+}
+/* En el celular el texto, el buscador y el sello se ven desde el primer
+   cuadro: lo que arranca transparente o recortado cuenta como sin pintar,
+   y la página tarda más en mostrarse (también para Google). La entrada
+   queda como un asentamiento corto, solo con transform; la foto sigue
+   entrando desde el negro. Llega hasta 480px: de ahí para arriba la bajada
+   cambia de renglones al cargar la fuente, y ahí la entrada lo tapa. */
+@media (max-width: 480px) and (prefers-reduced-motion: no-preference) {
+  .ap-corte { overflow: visible; }
+  .ap-eyebrow { animation: ap-asienta .7s var(--ease-out) both; }
+  .ap-corte > *,
+  .ap-corte + .ap-corte > * { animation: ap-asienta .8s var(--ease-out) .06s both; }
+  .ap-lead, .ap-marca-pie { animation: ap-asienta .8s var(--ease-out) .12s both; }
+  .ap-ficha { animation: ap-asienta .8s var(--ease-out) .18s both; }
+  .ap-sello { animation: ap-apoya .9s cubic-bezier(.3, 1.4, .5, 1) .1s both; }
 }
 @media (max-width: 640px) {
   .ap-in { padding: 32px 20px 36px; }
