@@ -18,6 +18,7 @@ import StickyPropertyBar from "@/components/properties/StickyPropertyBar";
 import PropertyGallery from "@/components/properties/PropertyGallery";
 import ContactoPropiedad from "@/components/properties/ContactoPropiedad";
 import RegistrarVista from "@/components/properties/RegistrarVista";
+import VistaPropiedadMeta from "@/components/analytics/VistaPropiedadMeta";
 import { SelloPropietario, SelloDominio } from "@/components/properties/SellosVerificacion";
 import CostosCompra from "@/components/properties/CostosCompra";
 import { getCostosConfig } from "@/lib/catedra/data";
@@ -313,6 +314,8 @@ export default async function PropiedadPage({ params }: PageProps) {
         </>
       )}
       {sumaVista && <RegistrarVista propertyId={p.id} />}
+      {/* Para los anuncios de Meta: solo las publicadas están en el catálogo */}
+      {sumaVista && publicada && <VistaPropiedadMeta propertyId={p.id} />}
       <div className="property-page-pad" style={{ minHeight: "100vh", background: "var(--cream)" }}>
         <Navbar />
 

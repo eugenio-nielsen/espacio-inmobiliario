@@ -11,6 +11,9 @@ const PIXEL_ID = "2144796183091423";
  * solo (fbevents.js escucha los cambios de historial y manda otro PageView),
  * así que no hay que llamarlo en cada página.
  *
+ * Los demás eventos se mandan con enviarEventoMeta (lib/meta/pixel.ts); los
+ * que llegan antes que este código esperan en `window.colaPixel`.
+ *
  * No carga en /foro/avisos: el enlace del mail trae en la dirección un código
  * personal, y el píxel le mandaría a Meta la dirección completa.
  */
@@ -30,6 +33,7 @@ export default function PixelMeta() {
             'https://connect.facebook.net/en_US/fbevents.js');
             fbq('init', '${PIXEL_ID}');
             fbq('track', 'PageView');
+            (window.colaPixel || []).forEach(function (e) { fbq.apply(null, e); });
           }
         `}
       </Script>
