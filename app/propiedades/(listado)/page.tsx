@@ -2,6 +2,7 @@ import { SITE } from "@/lib/site";
 import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import RecordarBusqueda from "@/components/properties/RecordarBusqueda";
+import BusquedaMeta from "@/components/analytics/BusquedaMeta";
 import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import { PROPERTY_CARD_COLS, type PropertyCardData } from "@/lib/types";
@@ -51,6 +52,9 @@ type SearchParams = {
   pagina?: string; q?: string;
 };
 
+/** Lo que cuenta como buscar: el orden y la página no. */
+const FILTROS = ["q", "tipo", "operacion", "provincia", "dormitorios", "precio_min", "precio_max", "apto_credito"] as const;
+
 export default async function PropiedadesPage({
   searchParams,
 }: {
@@ -92,10 +96,15 @@ export default async function PropiedadesPage({
   const { data: properties, count } = await query;
   const lista = await conPropietarioVerificado(supabase, (properties ?? []) as PropertyCardData[]);
   const totalPages = Math.ceil((count || 0) / PAGE_SIZE);
+  const filtros = FILTROS.flatMap((k) => {
+    const valor = String(sp[k] ?? "").trim();
+    return valor ? [`${k}=${valor}`] : [];
+  }).join("&");
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--cream)" }}>
       <Suspense fallback={null}><RecordarBusqueda /></Suspense>
+      <BusquedaMeta filtros={filtros} ids={lista.map((p) => p.id)} provincia={sp.provincia} />
       <Navbar />
 
       <main style={{ maxWidth: "var(--container)", margin: "0 auto", padding: "clamp(20px,4vw,32px) 20px clamp(40px,6vw,64px)" }}>

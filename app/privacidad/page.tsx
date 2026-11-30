@@ -98,7 +98,7 @@ export default function PrivacidadPage() {
           </p>
           <p>
             Usamos el píxel de Meta (Facebook e Instagram), que le envía datos de tu visita
-            (páginas vistas, clics en botones, dirección IP, navegador e identificadores en cookies) para medir
+            (páginas vistas, búsquedas, clics en botones, envíos de formularios de contacto, dirección IP, navegador e identificadores en cookies) para medir
             nuestros anuncios y mostrártelos en sus redes. El píxel también puede tomar tu
             nombre, email, teléfono y otros datos de contacto del sitio y enviárselos a Meta
             codificados. Podés bloquear las cookies desde tu navegador o ajustar tus preferencias

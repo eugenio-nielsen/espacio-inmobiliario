@@ -1,6 +1,12 @@
 /**
- * Eventos del píxel de Meta que se mandan desde las páginas. El código base
- * (y el PageView de cada navegación) está en components/analytics/PixelMeta.tsx.
+ * Eventos del píxel de Meta, en un solo lugar. El código base está en
+ * components/analytics/PixelMeta.tsx.
+ *
+ *   PageView      cada página (lo manda la librería, también al navegar)
+ *   ViewContent   ficha publicada (<VistaPropiedadMeta>)
+ *   Search        listado de propiedades con filtros (<BusquedaMeta>)
+ *   Contact       formulario de contacto enviado: consulta o visita desde una
+ *                 ficha, /contacto y asesoría
  */
 
 declare global {
@@ -18,7 +24,7 @@ declare global {
  * apenas arranca. No se puede crear fbq acá: el código base de Meta, si ya lo
  * encuentra, no carga la librería.
  */
-export function enviarEventoMeta(nombre: string, params: Record<string, unknown>): void {
+export function enviarEventoMeta(nombre: string, params: Record<string, unknown> = {}): void {
   if (typeof window === "undefined") return;
 
   // En desarrollo el píxel no se carga: queda el rastro en la consola

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Check, ArrowRight, MessageCircle } from "lucide-react";
 import { enviarConsultaAsesoria } from "@/lib/actions/asesoria";
 import { enviarEventoGA } from "@/lib/analytics";
+import { enviarEventoMeta } from "@/lib/meta/pixel";
 import { MOTIVOS, type MotivoId } from "@/lib/motivos";
 
 import { WHATSAPP } from "@/lib/contacto";
@@ -39,6 +40,7 @@ export default function FormContacto({ motivoInicial = "otro" }: { motivoInicial
       if (r.ok) {
         setSent(true);
         enviarEventoGA("consulta_servicio", { servicio: "contacto", motivo });
+        enviarEventoMeta("Contact");
       } else setError(r.error || "No se pudo enviar.");
     });
   }

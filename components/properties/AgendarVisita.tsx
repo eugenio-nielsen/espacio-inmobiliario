@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { CalendarDays, CheckCircle2, ChevronRight, Clock } from "lucide-react";
 import { solicitarVisita } from "@/lib/actions/visitas";
 import { enviarEventoGA, type ParamsGA } from "@/lib/analytics";
+import { enviarEventoMeta } from "@/lib/meta/pixel";
 import { formatearVisita } from "@/lib/utils/agenda";
 import type { DiaConSlots } from "@/lib/utils/agenda";
 
@@ -49,6 +50,7 @@ export default function AgendarVisita({
       else {
         setEnviado(true);
         enviarEventoGA("solicitud_visita", ga);
+        enviarEventoMeta("Contact", { content_type: "home_listing", content_ids: [propertyId] });
       }
     });
   }

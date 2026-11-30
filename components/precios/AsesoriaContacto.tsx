@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Check, Send } from "lucide-react";
 import { enviarConsultaAsesoria } from "@/lib/actions/asesoria";
 import { enviarEventoGA } from "@/lib/analytics";
+import { enviarEventoMeta } from "@/lib/meta/pixel";
 import { completarOrigen } from "@/lib/origen";
 
 import { WHATSAPP } from "@/lib/contacto";
@@ -42,6 +43,7 @@ export default function AsesoriaContacto({
       if (r.ok) {
         setSent(true);
         enviarEventoGA("consulta_servicio", { servicio: "asesoria", motivo });
+        enviarEventoMeta("Contact");
       } else setError(r.error || "No se pudo enviar.");
     });
   }

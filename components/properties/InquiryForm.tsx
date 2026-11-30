@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { sendInquiry } from "@/lib/actions/inquiries";
 import { enviarEventoGA, type ParamsGA } from "@/lib/analytics";
+import { enviarEventoMeta } from "@/lib/meta/pixel";
 import { MessageCircle, CheckCircle2 } from "lucide-react";
 
 const inp: React.CSSProperties = {
@@ -28,6 +29,7 @@ export default function InquiryForm({ propertyId, ga }: { propertyId: string; ga
       else {
         setSent(true);
         enviarEventoGA("consulta_propiedad", ga);
+        enviarEventoMeta("Contact", { content_type: "home_listing", content_ids: [propertyId] });
       }
     });
   }
