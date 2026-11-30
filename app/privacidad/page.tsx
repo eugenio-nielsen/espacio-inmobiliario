@@ -23,7 +23,7 @@ export default function PrivacidadPage() {
           Política de privacidad
         </h1>
         <p style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--ink-500)", margin: "0 0 32px" }}>
-          Última actualización: junio de 2026
+          Última actualización: noviembre de 2026
         </p>
 
         <article className="blog-prose">
@@ -42,7 +42,7 @@ export default function PrivacidadPage() {
             <li><strong>Publicaciones:</strong> datos de la propiedad, incluida su dirección y fotos.</li>
             <li><strong>Consultas:</strong> nombre, email, teléfono (opcional) y mensaje de quien consulta por una propiedad.</li>
             <li><strong>Estimador y asesoría:</strong> los datos del inmueble que ingresás y, si pedís ser contactado, tu nombre, email y teléfono.</li>
-            <li><strong>Datos técnicos:</strong> dirección IP (usada para prevenir abuso y spam), cookies de sesión y métricas de uso anónimas vía Google Analytics.</li>
+            <li><strong>Datos técnicos:</strong> dirección IP (usada para prevenir abuso y spam), cookies de sesión, métricas de uso anónimas vía Google Analytics y los datos de tu visita que recibe el píxel de Meta (ver el punto 7).</li>
           </ul>
 
           <h2>3. Para qué los usamos</h2>
@@ -65,6 +65,7 @@ export default function PrivacidadPage() {
               Supabase (base de datos y autenticación), Vercel (hosting), Resend (envío de
               emails) y Google Analytics (métricas). Estos proveedores pueden alojar datos fuera
               de la Argentina, en países o marcos con niveles adecuados de protección.</li>
+            <li>Con <strong>Meta</strong> (Facebook e Instagram), que a través de su píxel recibe datos de tu visita para medir nuestros anuncios y mostrártelos en sus redes.</li>
             <li>Con autoridades, si una norma u orden judicial lo exige.</li>
           </ul>
 
@@ -94,6 +95,14 @@ export default function PrivacidadPage() {
             análisis (Google Analytics) para medir el uso del sitio. Podés bloquear las cookies
             desde la configuración de tu navegador; la sesión del panel puede dejar de funcionar
             sin las cookies necesarias.
+          </p>
+          <p>
+            Usamos el píxel de Meta (Facebook e Instagram), que le envía datos de tu visita
+            (páginas vistas, dirección IP, navegador e identificadores en cookies) para medir
+            nuestros anuncios y mostrártelos en sus redes. El píxel también puede tomar tu
+            nombre, email, teléfono y otros datos de contacto del sitio y enviárselos a Meta
+            codificados. Podés bloquear las cookies desde tu navegador o ajustar tus preferencias
+            de anuncios en Meta.
           </p>
 
           <h2>8. Seguridad</h2>

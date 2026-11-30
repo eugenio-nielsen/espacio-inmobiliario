@@ -6,6 +6,7 @@ import "./globals.css";
 import AsesoriaFlotante from "@/components/AsesoriaFlotante";
 import ClicksGA from "@/components/analytics/ClicksGA";
 import OrigenVisita from "@/components/analytics/OrigenVisita";
+import PixelMeta from "@/components/analytics/PixelMeta";
 import { CLAVE_TRAFICO_INTERNO } from "@/lib/trafico-interno";
 
 const outfit = Outfit({
@@ -23,9 +24,9 @@ const playfair = Playfair_Display({
 
 import { SITE } from "@/lib/site";
 const GA_ID = "G-EV1LYND1S5";
-// GA solo en el sitio publicado: en desarrollo (localhost) cada prueba
-// sumaba visitas y eventos falsos a los números reales
-const GA_ACTIVO = process.env.NODE_ENV === "production";
+// GA y el píxel de Meta solo en el sitio publicado: en desarrollo (localhost)
+// cada prueba sumaba visitas y eventos falsos a los números reales
+const MEDICION_ACTIVA = process.env.NODE_ENV === "production";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <OrigenVisita />
 
         {/* Google Analytics — carga después de que la página es interactiva */}
-        {GA_ACTIVO && (
+        {MEDICION_ACTIVA && (
           <>
             <Script
               src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
@@ -72,6 +73,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Script>
           </>
         )}
+
+        {MEDICION_ACTIVA && <PixelMeta />}
       </body>
     </html>
   );
