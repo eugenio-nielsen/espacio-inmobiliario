@@ -16,6 +16,8 @@ interface Props {
   variante: "tarjeta" | "papel";
   /** La persona se equivocó de email: vuelve al formulario con lo que ya cargó. */
   onCorregir: () => void;
+  /** Ancla de la ficha (variante `papel`), por si el alta aparece dos veces en la página. */
+  ancla?: string;
 }
 
 /**
@@ -27,7 +29,7 @@ interface Props {
  * existe aunque nunca confirme. La confirmación se mide aparte, cuando entra
  * por el enlace (cuenta_confirmada).
  */
-export default function RevisaTuMail({ email, destino, pagina, variante, onCorregir }: Props) {
+export default function RevisaTuMail({ email, destino, pagina, variante, onCorregir, ancla = "registro" }: Props) {
   const titulo = useRef<HTMLHeadingElement>(null);
 
   // El formulario desaparece: el foco pasa al aviso para que lo lea un lector de pantalla
@@ -47,7 +49,7 @@ export default function RevisaTuMail({ email, destino, pagina, variante, onCorre
 
   if (variante === "papel") {
     return (
-      <div className="pr-alta" id="registro">
+      <div className="pr-alta" id={ancla}>
         {evento}
         <header className="pr-alta-cab">
           <span className="pr-alta-k">Falta un paso</span>

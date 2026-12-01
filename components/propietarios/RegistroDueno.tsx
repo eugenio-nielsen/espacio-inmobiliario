@@ -23,8 +23,11 @@ import { completarOrigen } from "@/lib/origen";
  * Como el sitio pide confirmar el email, al crear la cuenta todavía no hay
  * sesión: la ficha pasa a explicar que hay que revisar el mail (el
  * formulario queda oculto, no desmontado, por si hay que corregir el email).
+ *
+ * La página puede mostrarlo más de una vez (en la apertura y de nuevo al
+ * final): cada copia lleva su propia `ancla`, para que el id no se repita.
  */
-export default function RegistroDueno({ pagina }: { pagina: string }) {
+export default function RegistroDueno({ pagina, ancla = "registro" }: { pagina: string; ancla?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [verClave, setVerClave] = useState(false);
   const [pendiente, setPendiente] = useState<string | null>(null);
@@ -52,14 +55,14 @@ export default function RegistroDueno({ pagina }: { pagina: string }) {
   return (
     <>
       {pendiente && (
-        <RevisaTuMail email={pendiente} destino="publicar" pagina={pagina} variante="papel" onCorregir={corregirEmail} />
+        <RevisaTuMail email={pendiente} destino="publicar" pagina={pagina} variante="papel" onCorregir={corregirEmail} ancla={ancla} />
       )}
       <form
         ref={formRef}
         className="pr-alta"
         onSubmit={enviar}
         // El aviso lleva el ancla mientras el formulario está oculto
-        id={pendiente ? undefined : "registro"}
+        id={pendiente ? undefined : ancla}
         hidden={!!pendiente}
       >
         <input type="hidden" name="destino" value="publicar" />

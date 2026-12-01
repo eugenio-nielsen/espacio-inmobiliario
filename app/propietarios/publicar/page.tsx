@@ -10,6 +10,7 @@ import Guilloche from "@/components/ui/Guilloche";
 import Secuencia from "@/components/ui/Secuencia";
 import Indice, { type ItemIndice } from "@/components/ui/Indice";
 import RegistroDueno from "@/components/propietarios/RegistroDueno";
+import PanelPorDentro from "@/components/propietarios/PanelPorDentro";
 
 import { SITE } from "@/lib/site";
 import { ACLARATORIO } from "@/lib/estimador/aclaratorio";
@@ -73,12 +74,38 @@ const PREGUNTAS = [
 ] as const;
 
 /**
+ * La ficha del alta. Sin sesión, el formulario para crear la cuenta; con
+ * la sesión iniciada, el acceso directo a cargar la propiedad. Aparece dos
+ * veces en la página (apertura y cierre), cada una con su ancla.
+ */
+function FichaAlta({ conSesion, nombre, ancla }: { conSesion: boolean; nombre?: string; ancla: string }) {
+  if (!conSesion) return <RegistroDueno pagina={PAGINA} ancla={ancla} />;
+  return (
+    <div className="pr-alta pr-alta-lista" id={ancla}>
+      <header className="pr-alta-cab">
+        <span className="pr-alta-k">Tu cuenta está lista</span>
+        <h2 className="pr-alta-t">{nombre ? `${nombre}, ` : ""}<em>publicá tu propiedad</em></h2>
+        <p className="pr-alta-sub">Fotos, datos y ubicación. Antes de salir al portal, la revisamos.</p>
+      </header>
+      <div className="pr-doble" aria-hidden="true" />
+      <Link href="/panel/propiedades/nueva" className="pr-boton">
+        <Plus size={16} strokeWidth={2} />
+        Publicar mi propiedad
+      </Link>
+      <p className="pr-ya"><Link href="/panel">Ir a mi panel</Link></p>
+    </div>
+  );
+}
+
+/**
  * Publicá tu propiedad: la primera página del espacio para propietarios.
  *
  * Su único objetivo es que un dueño cree su cuenta y cargue su
  * propiedad. Por eso el alta está en la apertura (sin un clic de más),
- * lleva directo al formulario de carga, y cada sección termina en el
- * mismo lugar. Todo lo que promete es algo que la plataforma hace hoy.
+ * lleva directo al formulario de carga, y vuelve a aparecer al final de
+ * todo para quien llegó hasta ahí convencido. Todo lo que promete es
+ * algo que la plataforma hace hoy; la muestra del panel usa datos de
+ * ejemplo pero con la estructura del panel real.
  *
  * Con la sesión iniciada, en lugar del alta se ofrece publicar.
  */
@@ -126,23 +153,7 @@ export default async function PublicarPage() {
 
           <div className="pr-alta-col">
             <SelloEN size={104} tono="claro" etiqueta="" className="pr-sello" />
-            {user ? (
-              <div className="pr-alta pr-alta-lista">
-                <header className="pr-alta-cab">
-                  <span className="pr-alta-k">Tu cuenta está lista</span>
-                  <h2 className="pr-alta-t">{nombre ? `${nombre}, ` : ""}<em>publicá tu propiedad</em></h2>
-                  <p className="pr-alta-sub">Fotos, datos y ubicación. Antes de salir al portal, la revisamos.</p>
-                </header>
-                <div className="pr-doble" aria-hidden="true" />
-                <Link href="/panel/propiedades/nueva" className="pr-boton">
-                  <Plus size={16} strokeWidth={2} />
-                  Publicar mi propiedad
-                </Link>
-                <p className="pr-ya"><Link href="/panel">Ir a mi panel</Link></p>
-              </div>
-            ) : (
-              <RegistroDueno pagina={PAGINA} />
-            )}
+            <FichaAlta conSesion={!!user} nombre={nombre} ancla="registro" />
           </div>
         </div>
       </section>
@@ -155,6 +166,24 @@ export default async function PublicarPage() {
             <h2 className="pr-cab-t">De la cuenta a la primera consulta, <em>en cuatro pasos</em></h2>
           </header>
           <Secuencia pasos={PASOS} tono="claro" />
+        </div>
+      </section>
+
+      {/* ── Tu panel por dentro: qué hay del otro lado de la cuenta ─ */}
+      <section className="pr-tour" aria-labelledby="pr-tour-t">
+        <div className="pr-in">
+          <header className="pr-cab">
+            <p className="pr-cab-k">Tu panel de propietario</p>
+            <h2 id="pr-tour-t" className="pr-cab-t">Así se ve tu panel <em>por dentro</em></h2>
+            <p className="pr-cab-lead">
+              Un vistazo a lo que vas a encontrar: consultas, visitas, propiedades y perfil.
+            </p>
+          </header>
+          <PanelPorDentro
+            cta={user
+              ? { href: "/panel", texto: "Ir a mi panel" }
+              : { href: "#registro-final", texto: "Crear mi cuenta gratis" }}
+          />
         </div>
       </section>
 
@@ -210,14 +239,27 @@ export default async function PublicarPage() {
         </div>
       </section>
 
-      {/* ── Cierre: el mismo lugar al que lleva todo ──────────── */}
-      <section className="pr-cierre">
+      {/* ── Cierre: el alta otra vez, al final de todo ─────────── */}
+      <section className="pr-cierre" aria-labelledby="pr-cierre-t">
+        <Guilloche id="pr-gq-cierre" className="pr-gq" />
         <div className="pr-in pr-cierre-in">
-          <h2 className="pr-cierre-t">Tu propiedad, <em>frente a quienes buscan.</em></h2>
-          <Link href={user ? "/panel/propiedades/nueva" : "#registro"} className="pr-boton pr-boton-oro">
-            {user ? "Publicar mi propiedad" : "Crear mi cuenta gratis"}
-            <ArrowRight size={16} strokeWidth={1.8} />
-          </Link>
+          <div className="pr-cierre-texto">
+            <p className="pr-cab-k">Tu primera publicación</p>
+            <h2 id="pr-cierre-t" className="pr-cierre-t">Tu propiedad, <em>frente a quienes buscan.</em></h2>
+            <p className="pr-cierre-d">
+              Creá tu cuenta, cargá tu propiedad y la revisamos antes de que salga al portal.
+              Sin costo y sin comisión.
+            </p>
+            <ul className="pr-promesas">
+              <li>Sin comisión</li>
+              <li>Revisión previa</li>
+              <li>Consultas a tu email y a tu panel</li>
+              <li>Agenda de visitas online</li>
+            </ul>
+          </div>
+          <div className="pr-alta-col">
+            <FichaAlta conSesion={!!user} nombre={nombre} ancla="registro-final" />
+          </div>
         </div>
       </section>
     </>
