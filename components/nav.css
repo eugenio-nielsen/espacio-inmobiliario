@@ -260,6 +260,17 @@
 }
 .nv-item:hover .nv-pro { background: #fff; }
 
+/* Entradas "Acceso Pro": se ven pero no son un link. Sin cursor de mano ni
+   efectos al pasar, y el título algo más apagado para que no parezca botón. */
+.nv-item-off,
+.nv-m-item-off { cursor: default; }
+.nv-item-off:hover { background: none; }
+.nv-item-off:hover::before { transform: scaleY(0); }
+.nv-item-off:hover .nv-t { transform: none; }
+.nv-item-off:hover .nv-pro { background: var(--gold-50); }
+.nv-item-off .nv-t,
+.nv-m-item-off .nv-t { color: var(--ink-600); }
+
 /* ── Menú móvil ────────────────────────────────────────────── */
 .nv .mobile-menu-btn {
   width: 40px;

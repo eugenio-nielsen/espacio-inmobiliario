@@ -77,21 +77,31 @@ export default function MobileMenu({
               return (
                 <div key={menu.titulo}>
                   <p className="nv-m-grupo">{menu.titulo}</p>
-                  {menu.grupos.flatMap(g => g.items).map(({ href, label, pro }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      className="nv-m-item"
-                      aria-current={href === actual ? "page" : undefined}
-                      onClick={cerrar}
-                    >
-                      <span className="nv-n" aria-hidden="true">{romano(++n)}</span>
-                      <span className="nv-t">
-                        {label}
-                        {pro && <> <span className="nv-pro">Acceso Pro</span></>}
-                      </span>
-                    </Link>
-                  ))}
+                  {menu.grupos.flatMap(g => g.items).map(({ href, label, pro }) => {
+                    const contenido = (
+                      <>
+                        <span className="nv-n" aria-hidden="true">{romano(++n)}</span>
+                        <span className="nv-t">
+                          {label}
+                          {pro && <> <span className="nv-pro">Acceso Pro</span></>}
+                        </span>
+                      </>
+                    );
+                    // "Acceso Pro": se ve pero no se puede abrir desde el menú
+                    return pro ? (
+                      <div key={href} className="nv-m-item nv-m-item-off">{contenido}</div>
+                    ) : (
+                      <Link
+                        key={href}
+                        href={href}
+                        className="nv-m-item"
+                        aria-current={href === actual ? "page" : undefined}
+                        onClick={cerrar}
+                      >
+                        {contenido}
+                      </Link>
+                    );
+                  })}
                 </div>
               );
             })}

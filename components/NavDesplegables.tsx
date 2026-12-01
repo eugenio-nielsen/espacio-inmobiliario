@@ -93,24 +93,35 @@ function NavDesplegable({ menu }: { menu: Desplegable }) {
                 ) : gi > 0 ? (
                   <div className="nv-grupo-corte" />
                 ) : null}
-                {g.items.map(({ href, label, detalle, pro }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="nv-item"
-                    aria-current={href === actual ? "page" : undefined}
-                    onClick={() => setAbierto(false)}
-                  >
-                    <span className="nv-n" aria-hidden="true">{romano(++n)}</span>
-                    <span>
-                      <span className="nv-t">
-                        {label}
-                        {pro && <> <span className="nv-pro">Acceso Pro</span></>}
+                {g.items.map(({ href, label, detalle, pro }) => {
+                  const contenido = (
+                    <>
+                      <span className="nv-n" aria-hidden="true">{romano(++n)}</span>
+                      <span>
+                        <span className="nv-t">
+                          {label}
+                          {pro && <> <span className="nv-pro">Acceso Pro</span></>}
+                        </span>
+                        <span className="nv-d">{detalle}</span>
                       </span>
-                      <span className="nv-d">{detalle}</span>
-                    </span>
-                  </Link>
-                ))}
+                    </>
+                  );
+                  // "Acceso Pro": se ve en el menú pero no se puede abrir desde acá
+                  // (la página sigue existiendo para quien ya conoce la URL)
+                  return pro ? (
+                    <div key={href} className="nv-item nv-item-off">{contenido}</div>
+                  ) : (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="nv-item"
+                      aria-current={href === actual ? "page" : undefined}
+                      onClick={() => setAbierto(false)}
+                    >
+                      {contenido}
+                    </Link>
+                  );
+                })}
               </div>
             ))}
           </div>
