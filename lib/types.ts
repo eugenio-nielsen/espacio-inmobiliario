@@ -86,7 +86,6 @@ export interface Property {
   dominio_motivo?: string | null;
   created_at: string;
   updated_at: string;
-  profiles?: Pick<Profile, "nombre" | "email" | "telefono">;
 }
 
 /**

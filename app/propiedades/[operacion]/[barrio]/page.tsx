@@ -84,7 +84,7 @@ export default async function BarrioPage({ params }: PageProps) {
 
   const precios = Object.fromEntries(filasPrecios.map((r) => [r.barrio, r.precio]));
   const actualizado = filasPrecios.find((r) => r.barrio === data.nombre)?.actualizado;
-  const lista = await conPropietarioVerificado(supabase, (properties ?? []) as PropertyCardData[]);
+  const lista = await conPropietarioVerificado((properties ?? []) as PropertyCardData[]);
   const precioM2 = precios[data.nombre];
   const count = properties?.length || 0;
   // El estimador solo cubre CABA: no lo ofrecemos en partidos de provincia

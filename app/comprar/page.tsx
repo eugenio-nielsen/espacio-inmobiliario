@@ -77,7 +77,7 @@ export default async function ComprarPage() {
     .order("created_at", { ascending: false })
     .limit(3);
 
-  const propiedades = await conPropietarioVerificado(supabase, (properties ?? []) as PropertyCardData[]);
+  const propiedades = await conPropietarioVerificado((properties ?? []) as PropertyCardData[]);
 
   return (
     <div className="cf-page">

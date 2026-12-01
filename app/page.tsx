@@ -97,7 +97,7 @@ export default async function HomePage() {
     supabase.rpc("home_stats").maybeSingle<{ total_activas: number; total_views: number }>(),
   ]);
 
-  const destacadas = await conPropietarioVerificado(supabase, (properties ?? []) as PropertyCardData[]);
+  const destacadas = await conPropietarioVerificado((properties ?? []) as PropertyCardData[]);
 
   const activeCount = statsRow?.total_activas ?? 0;
 

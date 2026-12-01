@@ -7,6 +7,7 @@ import { sendInquiryToOwner, sendInquiryConfirmation } from "@/lib/email";
 import { contactoBloqueado } from "@/lib/auditoria";
 import { checkRateLimit, RATE_LIMIT_MSG } from "@/lib/utils/rateLimit";
 import { validarContacto } from "@/lib/utils/validarContacto";
+import { contactoDelDueno } from "@/lib/propiedades/dueno";
 
 export async function sendInquiry(propertyId: string, formData: FormData) {
   // Honeypot: campo invisible que solo completan los bots → simular éxito
@@ -45,7 +46,7 @@ export async function sendInquiry(propertyId: string, formData: FormData) {
   try {
     const { data: property } = await supabase
       .from("properties")
-      .select("titulo, operacion, barrio, tipo, short_id, profiles(nombre, email)")
+      .select("titulo, operacion, barrio, tipo, short_id, owner_id")
       .eq("id", propertyId)
       .single();
 
@@ -55,7 +56,9 @@ export async function sendInquiry(propertyId: string, formData: FormData) {
       const barrioSlug = slugifyUbicacion(property.barrio || "sin-ubicacion");
       const propertyUrl = `${siteUrl}/propiedades/${property.operacion}/${barrioSlug}/${property.tipo}/${property.short_id}`;
 
-      const owner = property.profiles as unknown as { nombre: string; email: string } | null;
+      // El dueño sale de la propiedad que quien consulta puede ver; su email
+      // se lee en el servidor porque la base no lo deja leer desde afuera
+      const owner = await contactoDelDueno(property.owner_id);
 
       // Email al dueño + copia al admin
       if (owner?.email) {

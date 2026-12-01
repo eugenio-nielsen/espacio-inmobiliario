@@ -94,7 +94,7 @@ export default async function PropiedadesPage({
   }
 
   const { data: properties, count } = await query;
-  const lista = await conPropietarioVerificado(supabase, (properties ?? []) as PropertyCardData[]);
+  const lista = await conPropietarioVerificado((properties ?? []) as PropertyCardData[]);
   const totalPages = Math.ceil((count || 0) / PAGE_SIZE);
   const filtros = FILTROS.flatMap((k) => {
     const valor = String(sp[k] ?? "").trim();

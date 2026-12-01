@@ -54,7 +54,7 @@ export default async function LandingCompraPage({ params }: PageProps) {
   if (maxUsd) consulta = consulta.eq("moneda", "USD").lte("precio", maxUsd);
 
   const { data } = await consulta.order("created_at", { ascending: false }).limit(96);
-  const lista = await conPropietarioVerificado(supabase, (data ?? []) as PropertyCardData[]);
+  const lista = await conPropietarioVerificado((data ?? []) as PropertyCardData[]);
   const nombre = `${l.titulo} ${l.destacado}`;
 
   return (

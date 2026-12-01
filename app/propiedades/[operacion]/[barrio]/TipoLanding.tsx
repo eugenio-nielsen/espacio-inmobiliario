@@ -34,7 +34,7 @@ export default async function TipoLanding({ tipo }: { tipo: TipoPageData }) {
     .order("created_at", { ascending: false })
     .limit(48);
 
-  const lista = await conPropietarioVerificado(supabase, (data ?? []) as PropertyCardData[]);
+  const lista = await conPropietarioVerificado((data ?? []) as PropertyCardData[]);
 
   const jsonLd = {
     "@context": "https://schema.org",

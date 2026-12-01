@@ -12,7 +12,7 @@ import { buildPropertyUrl } from "@/lib/utils/urls";
 import { getBarrioPage } from "@/lib/barrios";
 import { slugifyUbicacion } from "@/lib/ubicaciones";
 import type { Metadata } from "next";
-import { PROPERTY_CARD_COLS, type Property, type Profile, type PropertyCardData } from "@/lib/types";
+import { PROPERTY_CARD_COLS, type Property, type PropertyCardData } from "@/lib/types";
 import Footer from "@/components/Footer";
 import StickyPropertyBar from "@/components/properties/StickyPropertyBar";
 import PropertyGallery from "@/components/properties/PropertyGallery";
@@ -26,6 +26,7 @@ import DescripcionExpandible from "@/components/properties/DescripcionExpandible
 import ShareButtons from "@/components/blog/ShareButtons";
 import TarjetaPropiedad from "@/components/properties/TarjetaPropiedad";
 import { conPropietarioVerificado } from "@/lib/propiedades/verificados";
+import { duenoEnFicha } from "@/lib/propiedades/dueno";
 import VolverAResultados from "@/components/properties/VolverAResultados";
 import Navbar from "@/components/Navbar";
 import { getPreciosBarrios } from "@/lib/estimador/data";
@@ -61,10 +62,10 @@ const getPropiedad = cache(async (shortId: string) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("properties")
-    .select("*, profiles(nombre, email)")
+    .select("*")
     .eq("short_id", shortId).eq("status", "activa").maybeSingle();
   if (error) console.error("Property fetch error:", error);
-  const publica = data as (Property & { profiles: Profile }) | null;
+  const publica = data as Property | null;
   return publica ?? getPropiedadNoPublicada(shortId);
 });
 
@@ -74,10 +75,10 @@ async function getPropiedadNoPublicada(shortId: string) {
   if (!user) return null;
   const { data, error } = await createAdminClient()
     .from("properties")
-    .select("*, profiles(nombre, email)")
+    .select("*")
     .eq("short_id", shortId).neq("status", "activa").maybeSingle();
   if (error) console.error("Property fetch error (no publicada):", error);
-  const p = data as (Property & { profiles: Profile }) | null;
+  const p = data as Property | null;
   return p && (p.owner_id === user.id || esAdminEmail(user.email)) ? p : null;
 }
 
@@ -171,7 +172,7 @@ export default async function PropiedadPage({ params }: PageProps) {
   const agendaConfig = leerConfig(p.visitas_config);
 
   // Todo esto depende solo de `p`, así que va en paralelo en vez de en cascada
-  const [geoResult, simBarrio, simTipo, precios, ocupadas, validacionDueno] = await Promise.all([
+  const [geoResult, simBarrio, simTipo, precios, ocupadas, dueno] = await Promise.all([
     // Coordenadas guardadas al crear/editar; fallback a Nominatim solo para
     // propiedades viejas que aún no fueron re-guardadas
     p.lat != null && p.lng != null
@@ -201,16 +202,10 @@ export default async function PropiedadPage({ params }: PageProps) {
           .eq("property_id", p.id).eq("status", "confirmada")
           .gte("inicio", new Date().toISOString())
       : Promise.resolve({ data: [] }),
-    // Aparte del join de arriba a propósito: si la columna todavía no
-    // existe (migración sin correr), PostgREST falla la consulta entera
-    // y la ficha daría 404. Acá el error solo apaga el sello.
-    supabase
-      .from("profiles").select("identidad_estado")
-      .eq("id", p.owner_id).maybeSingle(),
+    // Nombre y sello de quien publica. Aparte de la consulta de la propiedad
+    // a propósito: si falla, la ficha se muestra igual, sin esos dos datos.
+    duenoEnFicha(p.owner_id),
   ]);
-
-  const propietarioVerificado =
-    (validacionDueno.data as { identidad_estado?: string } | null)?.identidad_estado === "aprobada";
 
   const diasAgenda = proximosDias(
     agendaConfig,
@@ -226,7 +221,7 @@ export default async function PropiedadPage({ params }: PageProps) {
     if (similares.length >= 3) break;
     if (!similares.some(x => x.id === s.id)) similares.push(s);
   }
-  const similaresConSello = await conPropietarioVerificado(supabase, similares);
+  const similaresConSello = await conPropietarioVerificado(similares);
 
   // Comparación contra la referencia del barrio (estimador)
   let comparacionBarrio: { pct: number; ref: number } | null = null;
@@ -527,13 +522,13 @@ export default async function PropiedadPage({ params }: PageProps) {
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 17, flexShrink: 0,
                   }}>
-                    {p.profiles?.nombre?.[0]?.toUpperCase() || "D"}
+                    {dueno.nombre?.[0]?.toUpperCase() || "D"}
                   </span>
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 14.5, color: "var(--ink-900)" }}>
-                      {p.profiles?.nombre || "Propietario"}
+                      {dueno.nombre || "Propietario"}
                     </div>
-                    {propietarioVerificado ? (
+                    {dueno.verificado ? (
                       <div style={{ marginTop: 3 }}><SelloPropietario compacto /></div>
                     ) : (
                       <div style={{ fontFamily: "var(--font-sans)", fontSize: 12.5, color: "var(--ink-500)" }}>
