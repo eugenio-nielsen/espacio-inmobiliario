@@ -77,7 +77,7 @@ export default function MobileMenu({
               return (
                 <div key={menu.titulo}>
                   <p className="nv-m-grupo">{menu.titulo}</p>
-                  {menu.grupos.flatMap(g => g.items).map(({ href, label }) => (
+                  {menu.grupos.flatMap(g => g.items).map(({ href, label, pro }) => (
                     <Link
                       key={href}
                       href={href}
@@ -86,7 +86,10 @@ export default function MobileMenu({
                       onClick={cerrar}
                     >
                       <span className="nv-n" aria-hidden="true">{romano(++n)}</span>
-                      <span className="nv-t">{label}</span>
+                      <span className="nv-t">
+                        {label}
+                        {pro && <> <span className="nv-pro">Acceso Pro</span></>}
+                      </span>
                     </Link>
                   ))}
                 </div>

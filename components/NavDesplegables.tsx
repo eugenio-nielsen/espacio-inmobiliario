@@ -93,7 +93,7 @@ function NavDesplegable({ menu }: { menu: Desplegable }) {
                 ) : gi > 0 ? (
                   <div className="nv-grupo-corte" />
                 ) : null}
-                {g.items.map(({ href, label, detalle }) => (
+                {g.items.map(({ href, label, detalle, pro }) => (
                   <Link
                     key={href}
                     href={href}
@@ -103,7 +103,10 @@ function NavDesplegable({ menu }: { menu: Desplegable }) {
                   >
                     <span className="nv-n" aria-hidden="true">{romano(++n)}</span>
                     <span>
-                      <span className="nv-t">{label}</span>
+                      <span className="nv-t">
+                        {label}
+                        {pro && <> <span className="nv-pro">Acceso Pro</span></>}
+                      </span>
                       <span className="nv-d">{detalle}</span>
                     </span>
                   </Link>

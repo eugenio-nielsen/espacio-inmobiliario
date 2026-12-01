@@ -7,6 +7,8 @@ export type ItemMenu = {
   /** Línea de apoyo que muestra el desplegable de escritorio. */
   detalle?: string;
   icon: LucideIcon;
+  /** Muestra la etiqueta "Acceso Pro" en el menú. Es solo visual: no restringe el link. */
+  pro?: boolean;
 };
 
 export type GrupoMenu = {
@@ -61,8 +63,8 @@ export const DESPLEGABLES: Desplegable[] = [
         items: [
           ...HERRAMIENTAS,
           { href: "/blog", label: "Blog", detalle: "Guías para comprar y vender con información", icon: BookOpen },
-          { href: "/foro", label: "Foro", detalle: "Tertulia Inmobiliaria: preguntá y debatí con otros", icon: MessagesSquare },
-          { href: "/catedra", label: "Cátedra Inmobiliaria", detalle: "Para estudiantes y recién matriculados", icon: GraduationCap },
+          { href: "/foro", label: "Foro", detalle: "Tertulia Inmobiliaria: preguntá y debatí con otros", icon: MessagesSquare, pro: true },
+          { href: "/catedra", label: "Cátedra Inmobiliaria", detalle: "Para estudiantes y recién matriculados", icon: GraduationCap, pro: true },
         ],
       },
     ],
@@ -86,7 +88,6 @@ export const MENU_CUENTA: ItemCuenta[] = [
   { href: "/panel", label: "Mis propiedades", icon: Building2, tipo: "seccion" },
   { href: "/panel/propiedades/nueva", label: "Publicar una propiedad", icon: Plus, tipo: "accion" },
   { href: "/panel/perfil", label: "Mis datos", icon: UserRound, tipo: "seccion" },
-  { href: "/foro/perfil", label: "Mi perfil en la Tertulia", icon: MessagesSquare, tipo: "accion" },
   { href: "/panel/admin", label: "Superadmin", icon: ShieldCheck, tipo: "seccion", soloAdmin: true },
 ];
 
