@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit, RATE_LIMIT_MSG } from "@/lib/utils/rateLimit";
-import { normalizarTelefono } from "@/lib/utils/telefono";
+import { validarContacto } from "@/lib/utils/validarContacto";
 import { esSlotValido, formatearVisita, leerConfig } from "@/lib/utils/agenda";
 import { buildPropertyUrl } from "@/lib/utils/urls";
 import {
@@ -22,20 +22,21 @@ export async function solicitarVisita(propertyId: string, formData: FormData) {
   // Honeypot: campo invisible que solo completan los bots
   if ((formData.get("website") as string)?.trim()) return { ok: true };
 
+  const contacto = validarContacto({
+    nombre: formData.get("nombre"),
+    email: formData.get("email"),
+    telefono: formData.get("telefono"),
+  });
+  if (!contacto.ok) return { error: contacto.error };
+  const { nombre, email, telefono } = contacto;
+
+  const mensaje = (formData.get("mensaje") as string)?.trim() || null;
+  const inicio  = (formData.get("inicio")  as string)?.trim();
+  if (!inicio) return { error: "Elegí un horario para la visita." };
+
   if (!(await checkRateLimit("visita", 5, 3600))) {
     return { error: RATE_LIMIT_MSG };
   }
-
-  const nombre  = (formData.get("nombre")  as string)?.trim();
-  const email   = (formData.get("email")   as string)?.trim();
-  const mensaje = (formData.get("mensaje") as string)?.trim() || null;
-  const inicio  = (formData.get("inicio")  as string)?.trim();
-
-  if (!nombre || !email) return { error: "Completá tu nombre y tu email." };
-  if (!inicio) return { error: "Elegí un horario para la visita." };
-
-  const tel = normalizarTelefono(formData.get("telefono") as string);
-  if (!tel.ok) return { error: tel.error };
 
   // El horario que manda el cliente nunca se toma como válido sin verificar:
   // se compara contra la disponibilidad real del dueño.
@@ -76,7 +77,7 @@ export async function solicitarVisita(propertyId: string, formData: FormData) {
     property_id: propertyId,
     nombre,
     email,
-    telefono: tel.valor,
+    telefono,
     mensaje,
     inicio: new Date(inicio).toISOString(),
     duracion: config.duracion,
@@ -103,7 +104,7 @@ export async function solicitarVisita(propertyId: string, formData: FormData) {
         cuando,
         interesadoNombre: nombre,
         interesadoEmail: email,
-        interesadoTelefono: tel.valor,
+        interesadoTelefono: telefono,
         mensaje,
       });
     }

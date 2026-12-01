@@ -3,6 +3,7 @@
 import { sendAsesoriaLead, sendAsesoriaAcuse } from "@/lib/email";
 import { checkRateLimit, checkRateLimitClave, RATE_LIMIT_MSG } from "@/lib/utils/rateLimit";
 import { etiquetaMotivo } from "@/lib/motivos";
+import { validarContacto } from "@/lib/utils/validarContacto";
 
 /** Los únicos datos de origen que entran al mail, con su rótulo. */
 const ORIGEN = [
@@ -26,7 +27,7 @@ function origenLegible(origen?: Record<string, string>): [string, string][] {
 export async function enviarConsultaAsesoria(data: {
   nombre: string;
   email: string;
-  telefono?: string;
+  telefono: string;
   mensaje: string;
   /** Id del motivo (ver lib/motivos.ts). Opcional: los formularios
       viejos siguen enviando sin él. */
@@ -38,19 +39,22 @@ export async function enviarConsultaAsesoria(data: {
   // Honeypot: solo los bots lo completan → simular éxito
   if (data.website?.trim()) return { ok: true };
 
+  // Se valida antes del límite por IP: un número mal escrito no gasta intentos
+  const contacto = validarContacto(data);
+  if (!contacto.ok) return { ok: false, error: contacto.error };
+  const mensaje = data.mensaje?.trim();
+  if (!mensaje) return { ok: false, error: "Escribí tu consulta." };
+
   if (!(await checkRateLimit("asesoria", 3, 3600))) {
     return { ok: false, error: RATE_LIMIT_MSG };
   }
 
-  if (!data.nombre?.trim() || !data.email?.trim() || !data.mensaje?.trim()) {
-    return { ok: false, error: "Completá nombre, email y mensaje." };
-  }
   try {
     await sendAsesoriaLead({
-      nombre: data.nombre.trim(),
-      email: data.email.trim(),
-      telefono: data.telefono?.trim() || undefined,
-      mensaje: data.mensaje.trim(),
+      nombre: contacto.nombre,
+      email: contacto.email,
+      telefono: contacto.telefono,
+      mensaje,
       // Se traduce a etiqueta acá y no en el cliente: lo que llega del
       // navegador no es de fiar, y etiquetaMotivo cae en "Otra consulta"
       // ante cualquier valor inventado.
@@ -59,13 +63,13 @@ export async function enviarConsultaAsesoria(data: {
     });
     // Acuse a quien escribió. El email lo tipea cualquiera: tope por dirección
     // para que el formulario no sirva para mandarle mails a un tercero.
-    const email = data.email.trim().toLowerCase();
-    if (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email) && (await checkRateLimitClave(`asesoria-mail:${email}`, 2, 86400))) {
+    const email = contacto.email.toLowerCase();
+    if (await checkRateLimitClave(`asesoria-mail:${email}`, 2, 86400)) {
       try {
         await sendAsesoriaAcuse({
           para: email,
-          nombre: data.nombre.trim(),
-          mensaje: data.mensaje.trim(),
+          nombre: contacto.nombre,
+          mensaje,
           motivo: data.motivo ? etiquetaMotivo(data.motivo) : undefined,
         });
       } catch (e) {

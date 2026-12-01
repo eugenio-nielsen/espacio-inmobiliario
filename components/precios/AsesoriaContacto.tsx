@@ -29,7 +29,10 @@ export default function AsesoriaContacto({
   const [isPending, startTransition] = useTransition();
 
   function submit() {
-    if (!form.nombre || !form.email || !form.mensaje) { setError("Completá nombre, email y mensaje."); return; }
+    if (!form.nombre.trim() || !form.email.trim() || !form.telefono.trim() || !form.mensaje.trim()) {
+      setError("Completá nombre, email, WhatsApp y mensaje.");
+      return;
+    }
     setError(null);
     startTransition(async () => {
       // Desde qué página escribe y de qué campaña vino (va en el mail)
@@ -73,7 +76,7 @@ export default function AsesoriaContacto({
         <input style={inp} placeholder="Nombre *" value={form.nombre} onChange={e => setForm(f => ({ ...f, nombre: e.target.value }))} />
         <input style={inp} placeholder="Email *" type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
       </div>
-      <input style={{ ...inp, marginBottom: 12 }} placeholder="Teléfono / WhatsApp (opcional)" value={form.telefono} onChange={e => setForm(f => ({ ...f, telefono: e.target.value }))} />
+      <input style={{ ...inp, marginBottom: 12 }} placeholder="WhatsApp (con código de área) *" type="tel" autoComplete="tel" value={form.telefono} onChange={e => setForm(f => ({ ...f, telefono: e.target.value }))} />
       <textarea style={{ ...inp, marginBottom: 12, resize: "vertical", minHeight: 110 }} placeholder={placeholder} value={form.mensaje} onChange={e => setForm(f => ({ ...f, mensaje: e.target.value }))} />
 
       {error && <p style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "#DC2626", background: "#FEF2F2", borderRadius: 8, padding: "10px 14px", margin: "0 0 12px" }}>{error}</p>}

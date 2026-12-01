@@ -30,8 +30,8 @@ export default function FormContacto({ motivoInicial = "otro" }: { motivoInicial
   const activo = MOTIVOS.find(m => m.id === motivo) ?? MOTIVOS[3];
 
   function submit() {
-    if (!form.nombre || !form.email || !form.mensaje) {
-      setError("Completá nombre, email y mensaje.");
+    if (!form.nombre.trim() || !form.email.trim() || !form.telefono.trim() || !form.mensaje.trim()) {
+      setError("Completá nombre, email, WhatsApp y mensaje.");
       return;
     }
     setError(null);
@@ -107,8 +107,8 @@ export default function FormContacto({ motivoInicial = "otro" }: { motivoInicial
         </label>
       </div>
       <label className="ct-campo">
-        <span className="ct-lbl">Teléfono / WhatsApp (opcional)</span>
-        <input className="ct-inp" type="tel" autoComplete="tel" value={form.telefono}
+        <span className="ct-lbl">WhatsApp *</span>
+        <input className="ct-inp" type="tel" autoComplete="tel" placeholder="+54 9 11 1234-5678" value={form.telefono}
           onChange={e => setForm(f => ({ ...f, telefono: e.target.value }))} />
       </label>
       <label className="ct-campo">

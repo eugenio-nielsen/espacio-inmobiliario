@@ -23,7 +23,7 @@ export default function PrivacidadPage() {
           Política de privacidad
         </h1>
         <p style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--ink-500)", margin: "0 0 32px" }}>
-          Última actualización: noviembre de 2026
+          Última actualización: diciembre de 2026
         </p>
 
         <article className="blog-prose">
@@ -40,7 +40,7 @@ export default function PrivacidadPage() {
           <ul>
             <li><strong>Cuenta de propietario:</strong> nombre, email, teléfono y contraseña (almacenada en forma cifrada).</li>
             <li><strong>Publicaciones:</strong> datos de la propiedad, incluida su dirección y fotos.</li>
-            <li><strong>Consultas:</strong> nombre, email, teléfono (opcional) y mensaje de quien consulta por una propiedad.</li>
+            <li><strong>Consultas:</strong> nombre, email, teléfono (WhatsApp) y mensaje de quien consulta por una propiedad.</li>
             <li><strong>Estimador y asesoría:</strong> los datos del inmueble que ingresás y, si pedís ser contactado, tu nombre, email y teléfono.</li>
             <li><strong>Datos técnicos:</strong> dirección IP (usada para prevenir abuso y spam), cookies de sesión, métricas de uso anónimas vía Google Analytics y los datos de tu visita que recibe el píxel de Meta (ver el punto 7).</li>
           </ul>

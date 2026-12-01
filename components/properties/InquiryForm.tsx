@@ -61,7 +61,7 @@ export default function InquiryForm({ propertyId, ga }: { propertyId: string; ga
       </div>
       <input name="nombre" type="text" required placeholder="Tu nombre" style={inp} />
       <input name="email" type="email" required placeholder="Tu email" style={inp} />
-      <input name="telefono" type="tel" placeholder="Tu teléfono (opcional)" style={inp} />
+      <input name="telefono" type="tel" required autoComplete="tel" placeholder="Tu WhatsApp (con código de área)" style={inp} />
       <textarea
         name="mensaje" required rows={3}
         style={{ ...inp, resize: "none" }}

@@ -138,7 +138,7 @@ export default function AgendarVisita({
           </div>
 
           <input name="nombre" type="text" required placeholder="Tu nombre" style={inp} />
-          <input name="telefono" type="tel" required placeholder="Tu WhatsApp" style={inp} />
+          <input name="telefono" type="tel" required autoComplete="tel" placeholder="Tu WhatsApp (con código de área)" style={inp} />
           <input name="email" type="email" required placeholder="Tu email" style={inp} />
           <textarea
             name="mensaje" rows={2}

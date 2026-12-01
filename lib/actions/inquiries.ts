@@ -6,28 +6,33 @@ import type { InquiryStatus } from "@/lib/types";
 import { sendInquiryToOwner, sendInquiryConfirmation } from "@/lib/email";
 import { contactoBloqueado } from "@/lib/auditoria";
 import { checkRateLimit, RATE_LIMIT_MSG } from "@/lib/utils/rateLimit";
+import { validarContacto } from "@/lib/utils/validarContacto";
 
 export async function sendInquiry(propertyId: string, formData: FormData) {
   // Honeypot: campo invisible que solo completan los bots → simular éxito
   if ((formData.get("website") as string)?.trim()) return { ok: true };
+
+  // Se valida antes del límite por IP: un número mal escrito no gasta intentos
+  const contacto = validarContacto({
+    nombre: formData.get("nombre"),
+    email: formData.get("email"),
+    telefono: formData.get("telefono"),
+  });
+  if (!contacto.ok) return { error: contacto.error };
+  const { nombre, email, telefono } = contacto;
+
+  const mensaje = (formData.get("mensaje") as string)?.trim();
+  if (!mensaje) return { error: "Escribí tu consulta." };
 
   // Máx. 5 consultas por hora por IP (protege DB y cuota de emails)
   if (!(await checkRateLimit("inquiry", 5, 3600))) {
     return { error: RATE_LIMIT_MSG };
   }
 
-  const supabase = await createClient();
-
-  const nombre   = (formData.get("nombre")   as string)?.trim();
-  const email    = (formData.get("email")    as string)?.trim();
-  const telefono = (formData.get("telefono") as string)?.trim() || null;
-  const mensaje  = (formData.get("mensaje")  as string)?.trim();
-
-  if (!nombre || !email || !mensaje) return { error: "Completá todos los campos obligatorios." };
-
   // Contactos bloqueados por el admin: simular éxito sin guardar ni mandar mails
   if (await contactoBloqueado(email, telefono)) return { ok: true };
 
+  const supabase = await createClient();
   const { error } = await supabase.from("inquiries").insert({
     property_id: propertyId,
     nombre, email, telefono, mensaje,
