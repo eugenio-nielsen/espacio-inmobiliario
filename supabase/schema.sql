@@ -119,10 +119,13 @@ on conflict (id) do nothing;
 -- --- profiles ---
 alter table public.profiles enable row level security;
 
--- Cualquiera puede leer perfiles básicos (para mostrar datos del dueño)
-create policy "Perfiles visibles públicamente"
+-- Cada cuenta lee solo su fila: tiene email y teléfono. Lo que el sitio
+-- muestra de otras personas (nombre, sello) lo lee el servidor con el service
+-- role. Ver migrations/restringir_lectura_perfiles.sql
+create policy "Cada cuenta lee su perfil"
   on public.profiles for select
-  using (true);
+  to authenticated
+  using ((select auth.uid()) = id);
 
 -- Solo el propio usuario puede actualizar su perfil
 create policy "Dueño edita su perfil"
