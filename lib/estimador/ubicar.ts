@@ -1,6 +1,12 @@
 import { BARRIOS_CABA } from "@/lib/ubicaciones";
 
-export type Ubicacion = { lat: number; lng: number; barrioDetectado?: string };
+export type Ubicacion = {
+  lat: number;
+  lng: number;
+  barrioDetectado?: string;
+  /** El mapa encontró la calle pero no la altura: el punto puede caer lejos. */
+  aproximada?: boolean;
+};
 
 // Caja de la Ciudad de Buenos Aires (oeste, norte, este, sur): evita que
 // "Santa Fe 1234" se resuelva en la provincia de Santa Fe.
@@ -29,7 +35,7 @@ type RespuestaNominatim = {
  * contesta, se sigue con el promedio del barrio.
  */
 export async function ubicarDireccion(direccion: string, barrio: string): Promise<Ubicacion | null> {
-  const limpia = direccion.replace(/s+/g, " ").trim();
+  const limpia = direccion.replace(/\s+/g, " ").trim();
   if (limpia.length < 4) return null;
 
   // Primero con el barrio (desambigua calles repetidas). Si no aparece, sin el
@@ -41,6 +47,9 @@ export async function ubicarDireccion(direccion: string, barrio: string): Promis
   const lat = parseFloat(r.lat);
   const lng = parseFloat(r.lon);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  // Sin altura, el punto es uno cualquiera de la calle: no sirve para decir
+  // en qué zona ni en qué barrio está
+  if (!r.address?.house_number) return { lat, lng, aproximada: true };
 
   // ¿El mapa la pone en otro barrio? Solo si es un barrio porteño conocido
   const elegido = norm(barrio);

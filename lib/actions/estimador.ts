@@ -92,14 +92,16 @@ export async function updatePrecioBarrio(barrio: string, precio: number): Promis
 export async function saveConfig(config: EstimadorConfig): Promise<{ ok: boolean; error?: string }> {
   try {
     await assertAdmin();
+    const enCaba = (lat: number, lng: number) =>
+      Number.isFinite(lat) && lat < -34.4 && lat > -34.8 && Number.isFinite(lng) && lng < -58.2 && lng > -58.7;
     for (const z of config.zonas ?? []) {
-      const ok = z.nombre?.trim() && z.barrio
-        && Number.isFinite(z.lat) && z.lat < -34.4 && z.lat > -34.8
-        && Number.isFinite(z.lng) && z.lng < -58.2 && z.lng > -58.7
-        && z.radioM >= 50 && z.radioM <= 3000
-        && z.coef >= 0.6 && z.coef <= 1.6;
-      if (!ok) {
-        return { ok: false, error: `La zona "${z.nombre || "sin nombre"}" tiene datos fuera de rango (ubicación en CABA, radio de 50 a 3.000 m, coeficiente de 0,6 a 1,6).` };
+      // La forma: un contorno o un círculo. El valor: precio propio o coeficiente.
+      const forma = z.poligono
+        ? z.poligono.length >= 3 && z.poligono.every(([lat, lng]) => enCaba(lat, lng))
+        : z.radioM >= 50 && z.radioM <= 3000;
+      const valor = z.precio ? z.precio >= 300 && z.precio <= 20000 : z.coef >= 0.6 && z.coef <= 1.6;
+      if (!(z.nombre?.trim() && z.barrio && enCaba(z.lat, z.lng) && forma && valor)) {
+        return { ok: false, error: `La zona "${z.nombre || "sin nombre"}" tiene datos fuera de rango (en CABA; contorno de 3 puntos o más, o radio de 50 a 3.000 m; precio de US$ 300 a 20.000, o coeficiente de 0,6 a 1,6).` };
       }
     }
     const admin = createAdminClient();

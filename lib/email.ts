@@ -272,7 +272,7 @@ export async function sendEstimacionLead(data: {
 
         <p style="${styles.label}">Estimación generada</p>
         <p style="${styles.value}">${fmt(data.resultado.estimado)} <span style="color:#8C7641;font-weight:400;">(rango ${fmt(data.resultado.rangoMin)} – ${fmt(data.resultado.rangoMax)})</span></p>
-        ${data.resultado.precioM2Resultante ? `<p style="${styles.label}">Valor por m² · referencia del barrio · precisión</p>
+        ${data.resultado.precioM2Resultante ? `<p style="${styles.label}">Valor por m² · referencia usada (barrio o zona) · precisión</p>
         <p style="${styles.value}">${fmt(data.resultado.precioM2Resultante)}/m² · ${fmt(data.resultado.precioM2Referencia ?? 0)}/m² · ${escHtml(data.resultado.confianza ?? "—")}</p>` : ""}
       </div>
       ${detalleEstimacion(data.input, data.resultado)}
@@ -856,11 +856,16 @@ export async function sendEstimacionAlUsuario(data: {
   /** Lo que completó la persona en el estimador: va completo, de la ubicación a la situación. */
   input?: unknown;
   resultado: Pick<EstimadorResultado, "estimado" | "rangoMin" | "rangoMax"> &
-    Partial<Pick<EstimadorResultado, "precioM2Resultante" | "confianza" | "factoresPositivos" | "factoresNegativos">>;
+    Partial<Pick<EstimadorResultado, "precioM2Resultante" | "confianza" | "factoresPositivos" | "factoresNegativos" | "fuente">>;
 }) {
   const resend = getResend(); if (!resend) return;
 
   const primerNombre = escHtml(data.nombre.trim().split(" ")[0] || "");
+  // La licencia de los datos pide citar la fuente donde se muestran los valores
+  const f = data.resultado.fuente;
+  const cita = f
+    ? `<p style="color:#A39C8F;font-size:12px;margin:0 0 14px;line-height:1.6;">Fuente de los precios por m²: <a href="${escHtml(f.url)}" style="color:#8C7641;">${escHtml(f.nombre)}</a>, datos de ${escHtml(f.periodo)}${f.licencia ? ` (${escHtml(f.licencia)})` : ""}, con ajustes propios. Son precios de publicación, no de cierre.</p>`
+    : "";
 
   const html = baseLayout(`
     <div style="background:#0E2C50;padding:36px 32px 32px;">
@@ -886,6 +891,7 @@ export async function sendEstimacionAlUsuario(data: {
         ${ACLARATORIO} La calculamos con los datos que cargaste y los valores
         del barrio. Para afinarla, lo mejor es revisarla con vos.
       </p>
+      ${cita}
 
       <a href="${SITE}/contacto?motivo=vender" style="${styles.btn}">Revisarla con Eugenio &rarr;</a>
       <p style="margin:18px 0 0;font-size:14px;color:#595349;">

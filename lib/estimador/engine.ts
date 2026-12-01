@@ -2,7 +2,7 @@ import type {
   EstimadorInput, EstimadorConfig, EstimadorResultado,
   Factor, FactorAplicado, NivelConfianza, UbicacionEstimada,
 } from "./types";
-import { zonaDelPunto, zonasDelBarrio } from "./zonas";
+import { precioDeZona, zonaDelPunto, zonasDelBarrio } from "./zonas";
 
 // Lee un valor del input soportando dot-notation ("amenities.pileta")
 function getInputValue(input: EstimadorInput, path: string): unknown {
@@ -174,7 +174,7 @@ export function estimarPrecio(
     /** Cuándo se cargó por última vez el precio de referencia de este barrio. */
     precioActualizado?: string;
     /** Dónde cayó la dirección, si la dio y se pudo ubicar. */
-    ubicacion?: { lat: number; lng: number; barrioDetectado?: string } | null;
+    ubicacion?: { lat: number; lng: number; barrioDetectado?: string; aproximada?: boolean } | null;
     /** Si se intentó ubicar la dirección y no se pudo. */
     direccionNoUbicada?: boolean;
   } = {},
@@ -188,11 +188,14 @@ export function estimarPrecio(
     return { error: "Los metros cubiertos deben ser mayores a 0." };
   }
 
-  // 1. Precio de referencia ajustado por zona (si la dirección cae en una de
-  // las zonas del barrio) y por condición de obra (usado / a estrenar / pozo)
-  const zona = ubicacion ? zonaDelPunto(config, input.barrio, ubicacion) : null;
+  // 1. Precio de referencia: el de la zona, si la dirección cae en una de las
+  // del barrio, y si no el del barrio; ajustado por condición de obra. Una
+  // ubicación aproximada (sin altura) no alcanza para asignar zona.
+  const ubicacionExacta = ubicacion && !ubicacion.aproximada ? ubicacion : null;
+  const zona = ubicacionExacta ? zonaDelPunto(config, input.barrio, ubicacionExacta) : null;
+  const precioM2Zona = zona ? precioDeZona(zona, precioM2) : precioM2;
   const obraMult = config.estadoObra?.[input.condicionObra] ?? 1;
-  const precioM2Ref = precioM2 * (zona?.coef ?? 1) * obraMult;
+  const precioM2Ref = precioM2Zona * obraMult;
 
   // Valor base (cubierto + balcón ponderado + patio/terraza ponderado)
   const semiFactor = config.superficieSemicubiertaFactor ?? 0.5;
@@ -249,7 +252,7 @@ export function estimarPrecio(
   const estimado = roundMiles(estimadoRaw);
 
   const hayZonas = zonasDelBarrio(config, input.barrio).length > 0;
-  const conf = evaluarConfianza(input, true, { direccionAfina: hayZonas, ubicada: !!ubicacion });
+  const conf = evaluarConfianza(input, true, { direccionAfina: hayZonas, ubicada: !!ubicacionExacta });
   const advertencias = [...conf.advertencias];
   if (direccionNoUbicada) {
     advertencias.push("No pudimos ubicar la dirección en el mapa: usamos el valor promedio del barrio.");
@@ -258,7 +261,10 @@ export function estimarPrecio(
     advertencias.push(`El mapa ubica la dirección en ${ubicacion.barrioDetectado}, no en ${input.barrio}: revisá cuál es el barrio correcto.`);
   }
   const ubicacionResultado: UbicacionEstimada | undefined = ubicacion
-    ? { ...ubicacion, ...(zona && { zona: { nombre: zona.nombre, coef: zona.coef } }) }
+    ? {
+        ...ubicacion,
+        ...(zona && { zona: { nombre: zona.nombre, coef: Number((precioM2Zona / precioM2).toFixed(4)), precio: Math.round(precioM2Zona) } }),
+      }
     : undefined;
   const spread = config.rango.baja - (config.rango.baja - config.rango.alta) * (conf.puntaje / 100);
 
@@ -277,6 +283,8 @@ export function estimarPrecio(
     advertencias,
     topesAplicados,
     ...(precioActualizado && { precioActualizado }),
+    ...(config.fuentePrecios && { fuente: config.fuentePrecios }),
+    ...(hayZonas && { barrioConZonas: true }),
     ...(ubicacionResultado && { ubicacion: ubicacionResultado }),
     // ordenar por impacto
     factoresPositivos: factoresPositivos.sort((a, b) => b.coef - a.coef),

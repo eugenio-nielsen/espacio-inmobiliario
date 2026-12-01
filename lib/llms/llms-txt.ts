@@ -140,7 +140,7 @@ export async function generarLlmsTxt(): Promise<string> {
     item("Publicá tu propiedad gratis", `${SITE}/propietarios/publicar`, "Cómo se publica, qué incluye y preguntas frecuentes sobre comisión, contacto y verificación."),
     item("Vender tu propiedad", `${SITE}/vender`, "Dos formas de vender, por tu cuenta o con acompañamiento profesional; en ninguna hay comisión."),
     item("Estimador online de departamentos en CABA", `${SITE}/estimador`, `Estima gratis el valor de un departamento a partir del barrio, la superficie y las características. ${ACLARATORIO}`),
-    item("Precio del metro cuadrado por barrio", `${SITE}/precios-m2`, "Valores de referencia por barrio de la Ciudad de Buenos Aires."),
+    item("Precio del metro cuadrado por barrio", `${SITE}/precios-m2`, "Valores de referencia por barrio de la Ciudad de Buenos Aires y por zona en algunos, con la fuente citada en la página."),
   ]);
 
   const compradores = seccion("Para quienes quieren comprar", [

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
  * components/estimador/Tasador.tsx; estilos en tasador.css (.ts-).
  */
 export default async function EstimadorPage() {
-  const { barrios, barriosConZonas, actualizado } = await getContextoTasador();
+  const { barrios, barriosConZonas, actualizado, fuente } = await getContextoTasador();
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -78,7 +78,7 @@ export default async function EstimadorPage() {
 
       <main className="ts-principal">
         <Tasador barrios={barrios} barriosConZonas={barriosConZonas} />
-        <InfoTasador actualizado={actualizado} />
+        <InfoTasador actualizado={actualizado} fuente={fuente} />
       </main>
 
       <Footer />

@@ -212,7 +212,7 @@ function EstimacionCard({ e }: { e: EstimacionRow }) {
   const [open, setOpen] = useState(false);
   const r = (e.resultado || {}) as Record<string, number>;
   const grupos = datosDeclarados(e.input);
-  const extra = (e.resultado || {}) as { faltantes?: string[]; advertencias?: string[]; topesAplicados?: { label: string; antes: number; despues: number }[]; puntaje?: number; precioActualizado?: string; ubicacion?: { lat: number; lng: number; barrioDetectado?: string; zona?: { nombre: string; coef: number } } };
+  const extra = (e.resultado || {}) as { faltantes?: string[]; advertencias?: string[]; topesAplicados?: { label: string; antes: number; despues: number }[]; puntaje?: number; precioActualizado?: string; ubicacion?: { lat: number; lng: number; barrioDetectado?: string; aproximada?: boolean; zona?: { nombre: string; coef: number } } };
   const positivos = ((e.resultado || {}) as { factoresPositivos?: FactorAplicado[] }).factoresPositivos ?? [];
   const negativos = ((e.resultado || {}) as { factoresNegativos?: FactorAplicado[] }).factoresNegativos ?? [];
   const usd = (n: unknown) => (typeof n === "number" ? `US$ ${new Intl.NumberFormat("es-AR").format(n)}` : "—");
@@ -279,14 +279,14 @@ function EstimacionCard({ e }: { e: EstimacionRow }) {
               <p style={{ fontFamily: "var(--font-sans)", fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--gold-700)", margin: "0 0 8px" }}>Cómo se calculó</p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px,1fr))", gap: 10, marginBottom: 12 }}>
                 {([
-                  ["Referencia del barrio", `${usd(r.precioM2Referencia)}/m²`],
+                  [extra.ubicacion?.zona ? "Referencia de la zona" : "Referencia del barrio", `${usd(r.precioM2Referencia)}/m²`],
                   ["Valor base", usd(r.valorBase)],
                   ["Índice de ajuste", `${r.indiceAjuste ?? "—"} (${(r.ajustePct ?? 0) > 0 ? "+" : ""}${r.ajustePct ?? 0}%)`],
                   ["Valor estimado", usd(r.estimado)],
                   ["Rango", `${usd(r.rangoMin)} – ${usd(r.rangoMax)}`],
                   ["Valor por m²", `${usd(r.precioM2Resultante)}/m²`],
                   ["Confianza", `${String(r.confianza ?? "—")}${extra.puntaje != null ? ` (${extra.puntaje}/100)` : ""}`],
-                  ...(extra.ubicacion ? [["Ubicación", extra.ubicacion.zona ? `Zona ${extra.ubicacion.zona.nombre} (${pct(extra.ubicacion.zona.coef)})` : "Ubicada, sin zona cargada"] as [string, string]] : []),
+                  ...(extra.ubicacion ? [["Ubicación", extra.ubicacion.zona ? `Zona ${extra.ubicacion.zona.nombre} (${pct(extra.ubicacion.zona.coef)})` : extra.ubicacion.aproximada ? "Solo la calle, sin la altura" : "Ubicada, sin zona"] as [string, string]] : []),
                   ...(extra.precioActualizado ? [["Precio del barrio actualizado", new Date(extra.precioActualizado).toLocaleDateString("es-AR")] as [string, string]] : []),
                 ] as [string, string][]).map(([k, v]) => (
                   <div key={k}>

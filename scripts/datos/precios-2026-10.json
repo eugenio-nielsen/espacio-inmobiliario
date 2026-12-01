@@ -1,0 +1,450 @@
+{
+  "fuente": {
+    "nombre": "Índice Roomix",
+    "url": "https://roomix.ai/roomix-index",
+    "periodo": "octubre de 2026",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/deed.es"
+  },
+  "consultado": "2026-11-30",
+  "ajuste": {
+    "porcentaje": 1,
+    "motivo": "Pedido de Eugenio: 1% sobre lo publicado en los barrios destacados (los de BARRIOS_DESTACADOS del estimador) y sus zonas.",
+    "barrios": [
+      "Palermo",
+      "Belgrano",
+      "Recoleta",
+      "Caballito",
+      "Villa Crespo",
+      "Núñez",
+      "Almagro",
+      "Villa Urquiza"
+    ]
+  },
+  "contornos": "Trazados propios sobre calles de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL). Son aproximados: no hay límites oficiales.",
+  "excluidas": [
+    {
+      "zona": "Barrio Parque (Palermo)",
+      "motivo": "11 avisos de venta"
+    },
+    {
+      "zona": "Distrito Quartier (Retiro)",
+      "motivo": "10 avisos de venta"
+    },
+    {
+      "zona": "Primera Junta (Caballito)",
+      "motivo": "39 avisos de venta"
+    },
+    {
+      "zona": "Barrio Chino (Belgrano)",
+      "motivo": "37 avisos de venta"
+    },
+    {
+      "zona": "Palermo Viejo (Palermo)",
+      "motivo": "74 avisos y se superpone con Soho y Hollywood"
+    },
+    {
+      "zona": "Catalinas (Retiro)",
+      "motivo": "sin cantidad de avisos de venta y solo 4 meses de serie"
+    }
+  ],
+  "barrios": {
+    "Agronomía": 2073,
+    "Almagro": 2060,
+    "Balvanera": 1639,
+    "Barracas": 2007,
+    "Belgrano": 2974,
+    "Boedo": 1970,
+    "Caballito": 2284,
+    "Chacarita": 2536,
+    "Coghlan": 2588,
+    "Colegiales": 2779,
+    "Constitución": 1295,
+    "Flores": 1825,
+    "Floresta": 1571,
+    "La Boca": 1364,
+    "La Paternal": 1853,
+    "Liniers": 1780,
+    "Mataderos": 1805,
+    "Monte Castro": 1917,
+    "Montserrat": 1789,
+    "Nueva Pompeya": 818,
+    "Núñez": 3125,
+    "Palermo": 3155,
+    "Parque Avellaneda": 1226,
+    "Parque Chacabuco": 1988,
+    "Parque Chas": 2225,
+    "Parque Patricios": 1600,
+    "Puerto Madero": 5224,
+    "Recoleta": 2714,
+    "Retiro": 2431,
+    "Saavedra": 2596,
+    "San Cristóbal": 1750,
+    "San Nicolás": 1750,
+    "San Telmo": 1974,
+    "Versalles": 1613,
+    "Villa Crespo": 2350,
+    "Villa del Parque": 2111,
+    "Villa Devoto": 2466,
+    "Villa General Mitre": 1758,
+    "Villa Lugano": 1014,
+    "Villa Luro": 2000,
+    "Villa Ortúzar": 2475,
+    "Villa Pueyrredón": 2159,
+    "Villa Real": 1533,
+    "Villa Riachuelo": 842,
+    "Villa Santa Rita": 1914,
+    "Villa Soldati": 796,
+    "Villa Urquiza": 2587,
+    "Vélez Sársfield": 1632
+  },
+  "zonas": [
+    {
+      "id": "caballito-norte",
+      "barrio": "Caballito",
+      "nombre": "Caballito Norte",
+      "precioPublicado": 2300,
+      "avisosVenta": 315,
+      "limites": "Parte del barrio al norte de Av. Rivadavia",
+      "lat": -34.61211,
+      "lng": -58.4429,
+      "poligono": [
+        [-34.61513, -58.42926],
+        [-34.61545, -58.43004],
+        [-34.60595, -58.43068],
+        [-34.60267, -58.43333],
+        [-34.60555, -58.43919],
+        [-34.60763, -58.44629],
+        [-34.6045, -58.45838],
+        [-34.60744, -58.46267],
+        [-34.62563, -58.45401],
+        [-34.62294, -58.44714],
+        [-34.62027, -58.44091]
+      ]
+    },
+    {
+      "id": "caballito-sur",
+      "barrio": "Caballito",
+      "nombre": "Caballito Sur",
+      "precioPublicado": 2633,
+      "avisosVenta": 393,
+      "limites": "Parte del barrio al sur de Av. Rivadavia",
+      "lat": -34.6236,
+      "lng": -58.44161,
+      "poligono": [
+        [-34.62563, -58.45401],
+        [-34.63062, -58.45158],
+        [-34.62699, -58.42676],
+        [-34.61513, -58.42926],
+        [-34.62027, -58.44091],
+        [-34.62294, -58.44714]
+      ]
+    },
+    {
+      "id": "cid-campeador",
+      "barrio": "Caballito",
+      "nombre": "Cid Campeador",
+      "precioPublicado": 2500,
+      "avisosVenta": 55,
+      "limites": "450 m alrededor del monumento al Cid",
+      "lat": -34.60771,
+      "lng": -58.44577,
+      "radioM": 450
+    },
+    {
+      "id": "parque-rivadavia",
+      "barrio": "Caballito",
+      "nombre": "Parque Rivadavia",
+      "precioPublicado": 2077,
+      "avisosVenta": 98,
+      "limites": "450 m alrededor del parque",
+      "lat": -34.61784,
+      "lng": -58.43348,
+      "radioM": 450
+    },
+    {
+      "id": "palermo-soho",
+      "barrio": "Palermo",
+      "nombre": "Palermo Soho",
+      "precioPublicado": 3132,
+      "avisosVenta": 619,
+      "limites": "Santa Fe, Juan B. Justo, Córdoba y Scalabrini Ortiz",
+      "lat": -34.58504,
+      "lng": -58.42949,
+      "poligono": [
+        [-34.58515, -58.41596],
+        [-34.57794, -58.42664],
+        [-34.5798, -58.42789],
+        [-34.58182, -58.4301],
+        [-34.58743, -58.43752],
+        [-34.58888, -58.43821],
+        [-34.59429, -58.43008]
+      ]
+    },
+    {
+      "id": "palermo-hollywood",
+      "barrio": "Palermo",
+      "nombre": "Palermo Hollywood",
+      "precioPublicado": 3302,
+      "avisosVenta": 1071,
+      "limites": "Santa Fe, Dorrego, Córdoba y Juan B. Justo",
+      "lat": -34.58149,
+      "lng": -58.43405,
+      "poligono": [
+        [-34.57794, -58.42664],
+        [-34.57648, -58.43167],
+        [-34.57503, -58.43556],
+        [-34.58452, -58.44479],
+        [-34.58888, -58.43821],
+        [-34.58743, -58.43752],
+        [-34.58182, -58.4301],
+        [-34.5798, -58.42789]
+      ]
+    },
+    {
+      "id": "las-canitas",
+      "barrio": "Palermo",
+      "nombre": "Las Cañitas",
+      "precioPublicado": 3408,
+      "avisosVenta": 827,
+      "limites": "Dorrego, Libertador, Olleros y Luis María Campos",
+      "lat": -34.56875,
+      "lng": -58.43282,
+      "poligono": [
+        [-34.5744, -58.4317],
+        [-34.57296, -58.42753],
+        [-34.57098, -58.42414],
+        [-34.56349, -58.43674],
+        [-34.56449, -58.43743],
+        [-34.56616, -58.43939]
+      ]
+    },
+    {
+      "id": "palermo-nuevo",
+      "barrio": "Palermo",
+      "nombre": "Palermo Nuevo",
+      "precioPublicado": 3374,
+      "avisosVenta": 140,
+      "limites": "Santa Fe, Dorrego, Libertador y Sarmiento",
+      "lat": -34.57573,
+      "lng": -58.4258,
+      "poligono": [
+        [-34.58073, -58.42105],
+        [-34.58033, -58.42236],
+        [-34.5786, -58.42522],
+        [-34.57652, -58.43205],
+        [-34.57503, -58.43556],
+        [-34.57445, -58.43443],
+        [-34.57423, -58.43329],
+        [-34.57443, -58.43147],
+        [-34.57389, -58.42976],
+        [-34.57296, -58.42753],
+        [-34.57098, -58.42414],
+        [-34.57299, -58.41923],
+        [-34.57503, -58.4154],
+        [-34.57563, -58.41567],
+        [-34.58012, -58.41989]
+      ]
+    },
+    {
+      "id": "botanico",
+      "barrio": "Palermo",
+      "nombre": "Botánico",
+      "precioPublicado": 2748,
+      "avisosVenta": 254,
+      "limites": "Santa Fe, Coronel Díaz, Libertador y Sarmiento",
+      "lat": -34.58054,
+      "lng": -58.41434,
+      "poligono": [
+        [-34.58073, -58.42105],
+        [-34.58071, -58.42133],
+        [-34.58163, -58.42103],
+        [-34.58903, -58.4101],
+        [-34.58386, -58.40643],
+        [-34.5805, -58.40462],
+        [-34.57817, -58.4079],
+        [-34.57503, -58.4154],
+        [-34.57563, -58.41567],
+        [-34.58012, -58.41989]
+      ]
+    },
+    {
+      "id": "palermo-chico",
+      "barrio": "Palermo",
+      "nombre": "Palermo Chico",
+      "precioPublicado": 4126,
+      "avisosVenta": 535,
+      "limites": "Libertador, Casares, Figueroa Alcorta y Tagle",
+      "lat": -34.57867,
+      "lng": -58.40471,
+      "poligono": [
+        [-34.58275, -58.39934],
+        [-34.58118, -58.40379],
+        [-34.5786, -58.40708],
+        [-34.57723, -58.40997],
+        [-34.57616, -58.40932],
+        [-34.57451, -58.40759],
+        [-34.57828, -58.4025],
+        [-34.58069, -58.39812]
+      ]
+    },
+    {
+      "id": "belgrano-c",
+      "barrio": "Belgrano",
+      "nombre": "Belgrano C",
+      "precioPublicado": 2826,
+      "avisosVenta": 367,
+      "limites": "Crámer, Congreso, Libertador y La Pampa",
+      "lat": -34.55886,
+      "lng": -58.45609,
+      "poligono": [
+        [-34.56753, -58.45889],
+        [-34.55788, -58.46719],
+        [-34.55049, -58.45302],
+        [-34.55953, -58.44524]
+      ]
+    },
+    {
+      "id": "belgrano-chico",
+      "barrio": "Belgrano",
+      "nombre": "Belgrano Chico",
+      "precioPublicado": 3947,
+      "avisosVenta": 130,
+      "limites": "La Pampa, Figueroa Alcorta, Monroe y Libertador",
+      "lat": -34.55188,
+      "lng": -58.44213,
+      "poligono": [
+        [-34.55953, -58.44524],
+        [-34.55341, -58.43518],
+        [-34.54946, -58.43857],
+        [-34.54816, -58.44068],
+        [-34.54777, -58.44217],
+        [-34.55293, -58.45093]
+      ]
+    },
+    {
+      "id": "belgrano-r",
+      "barrio": "Belgrano",
+      "nombre": "Belgrano R",
+      "precioPublicado": 2750,
+      "avisosVenta": 391,
+      "limites": "Crámer, De los Incas, Estomba y Monroe",
+      "lat": -34.57027,
+      "lng": -58.46459,
+      "poligono": [
+        [-34.56101, -58.46453],
+        [-34.56913, -58.45745],
+        [-34.56949, -58.4577],
+        [-34.57493, -58.46327],
+        [-34.57657, -58.46581],
+        [-34.57352, -58.46913],
+        [-34.56726, -58.47423]
+      ]
+    },
+    {
+      "id": "abasto",
+      "barrio": "Balvanera",
+      "nombre": "Abasto",
+      "precioPublicado": 2253,
+      "avisosVenta": 105,
+      "limites": "Córdoba, Pueyrredón, Perón y Gallo",
+      "lat": -34.60293,
+      "lng": -58.40851,
+      "poligono": [
+        [-34.59802, -58.41193],
+        [-34.59806, -58.40476],
+        [-34.59847, -58.40374],
+        [-34.60774, -58.40612],
+        [-34.60793, -58.41058],
+        [-34.60734, -58.41393]
+      ]
+    },
+    {
+      "id": "once",
+      "barrio": "Balvanera",
+      "nombre": "Once",
+      "precioPublicado": 1714,
+      "avisosVenta": 171,
+      "limites": "Córdoba, Junín, Rivadavia y Pueyrredón, más Plaza Miserere hasta Perón",
+      "lat": -34.60509,
+      "lng": -58.40551,
+      "poligono": [
+        [-34.59847, -58.40374],
+        [-34.59935, -58.40211],
+        [-34.59974, -58.39719],
+        [-34.60948, -58.39629],
+        [-34.6107, -58.41416],
+        [-34.60734, -58.41393],
+        [-34.60793, -58.41058],
+        [-34.60774, -58.40612]
+      ]
+    },
+    {
+      "id": "congreso",
+      "barrio": "Balvanera",
+      "nombre": "Congreso",
+      "precioPublicado": 1667,
+      "avisosVenta": 286,
+      "limites": "Corrientes, Callao y Entre Ríos, Belgrano y la altura de Junín",
+      "lat": -34.60927,
+      "lng": -58.39467,
+      "poligono": [
+        [-34.60453, -58.39678],
+        [-34.6044, -58.39231],
+        [-34.61381, -58.39172],
+        [-34.61413, -58.39627],
+        [-34.60948, -58.39629]
+      ]
+    },
+    {
+      "id": "flores-norte",
+      "barrio": "Flores",
+      "nombre": "Flores Norte",
+      "precioPublicado": 1842,
+      "avisosVenta": 235,
+      "limites": "Parte del barrio al norte de Av. Rivadavia",
+      "lat": -34.62484,
+      "lng": -58.46572,
+      "poligono": [
+        [-34.62563, -58.45401],
+        [-34.61389, -58.45945],
+        [-34.61765, -58.46882],
+        [-34.6224, -58.47786],
+        [-34.63175, -58.4735],
+        [-34.63058, -58.46948],
+        [-34.62871, -58.46225],
+        [-34.62814, -58.4604]
+      ]
+    },
+    {
+      "id": "flores-sur",
+      "barrio": "Flores",
+      "nombre": "Flores Sur",
+      "precioPublicado": 1409,
+      "avisosVenta": 71,
+      "limites": "Parte del barrio al sur de Av. Eva Perón",
+      "lat": -34.64863,
+      "lng": -58.44812,
+      "poligono": [
+        [-34.64614, -58.46312],
+        [-34.64791, -58.46388],
+        [-34.65154, -58.46703],
+        [-34.65683, -58.46041],
+        [-34.65231, -58.45508],
+        [-34.65086, -58.45465],
+        [-34.65119, -58.45077],
+        [-34.65113, -58.44315],
+        [-34.6514, -58.4433],
+        [-34.65188, -58.44303],
+        [-34.65579, -58.438],
+        [-34.64986, -58.43043],
+        [-34.64625, -58.43495],
+        [-34.64735, -58.43743],
+        [-34.64272, -58.44238],
+        [-34.64176, -58.4431],
+        [-34.64279, -58.44425],
+        [-34.63755, -58.45128]
+      ]
+    }
+  ]
+}

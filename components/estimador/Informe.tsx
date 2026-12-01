@@ -11,6 +11,7 @@ import { datosDeclarados } from "@/lib/estimador/declarado";
 
 import { WHATSAPP } from "@/lib/contacto";
 import { ACLARATORIO } from "@/lib/estimador/aclaratorio";
+import FuentePrecios from "@/components/precios/FuentePrecios";
 const PRECISION: Record<NivelConfianza, string> = { baja: "Baja", media: "Media", alta: "Alta" };
 
 const usd = (n: number) => `US$ ${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(n)}`;
@@ -89,6 +90,22 @@ export default function Informe({
     ? new Date(resultado.precioActualizado).toLocaleDateString("es-AR", { month: "long", year: "numeric", timeZone: "America/Argentina/Buenos_Aires" })
     : null;
   const zona = resultado.ubicacion?.zona;
+  // Una zona puede valer lo mismo que su barrio: ahí no hay diferencia que contar
+  const difZona = zona && Math.abs(zona.coef - 1) >= 0.0005 ? ` (${pct(zona.coef)} respecto del barrio)` : "";
+  // Sin zona, se aclara por qué se usó el valor del barrio
+  const notaBarrio = zona
+    ? ""
+    : input.direccion?.trim() && resultado.ubicacion
+      ? resultado.barrioConZonas
+        ? resultado.ubicacion.aproximada
+          ? "Encontramos la calle pero no la altura, así que usamos el valor del barrio. Con calle y número ubicamos tu zona."
+          : `Tu dirección queda fuera de las zonas que distinguimos en ${input.barrio}: usamos el valor del barrio.`
+        : `Ubicamos tu dirección, pero todavía no distinguimos zonas en ${input.barrio}: usamos el valor del barrio.`
+      : !input.direccion?.trim()
+        ? resultado.barrioConZonas
+          ? `Sin dirección, usamos el valor del barrio: en ${input.barrio}, con ella se ajusta a tu zona.`
+          : "Sin dirección, usamos el valor del barrio."
+        : "";
   const topes = resultado.topesAplicados ?? [];
   const faltantes = resultado.faltantes ?? [];
   const advertencias = resultado.advertencias ?? [];
@@ -144,15 +161,9 @@ export default function Informe({
           <li style={{ ["--i" as string]: 0 }}>
             <span className="ts-cl-n">I</span>
             <div>
-              <h4>Referencia del barrio</h4>
-              <p>El valor del metro cuadrado en {input.barrio}{input.condicionObra !== "usado" ? ", ajustado por ser " + (input.condicionObra === "pozo" ? "en pozo" : "a estrenar") : ""}{actualizado ? `, actualizado en ${actualizado}` : ""}.{" "}
-                {zona
-                  ? `Ajustado a tu zona (${zona.nombre}, ${pct(zona.coef)}).`
-                  : input.direccion?.trim() && resultado.ubicacion
-                    ? `Ubicamos tu dirección, pero todavía no distinguimos zonas en ${input.barrio}: usamos el promedio del barrio.`
-                    : !input.direccion?.trim()
-                      ? "Sin dirección, usamos el promedio del barrio: con ella se ajusta a tu zona."
-                      : ""}</p>
+              <h4>{zona ? "Referencia de tu zona" : "Referencia del barrio"}</h4>
+              <p>El valor del metro cuadrado en {zona ? `${zona.nombre}, la zona de ${input.barrio} donde está tu dirección${difZona}` : input.barrio}{input.condicionObra !== "usado" ? ", ajustado por ser " + (input.condicionObra === "pozo" ? "en pozo" : "a estrenar") : ""}{actualizado ? `, actualizado en ${actualizado}` : ""}.{" "}
+                {notaBarrio}</p>
             </div>
             <strong>{usd(resultado.precioM2Referencia)}/m²</strong>
           </li>
@@ -263,7 +274,10 @@ export default function Informe({
       </section>
 
       <p className="ts-aviso">
-        <strong>Fuente:</strong> valor de referencia por barrio de Espacio Inmobiliario{actualizado ? `, actualizado en ${actualizado}` : ""}. <strong>Importante:</strong> {ACLARATORIO}
+        {resultado.fuente
+          ? <><FuentePrecios fuente={resultado.fuente} />{" "}</>
+          : <><strong>Fuente:</strong> valor de referencia por barrio de Espacio Inmobiliario{actualizado ? `, actualizado en ${actualizado}` : ""}. </>}
+        <strong>Importante:</strong> {ACLARATORIO}{" "}
         Los valores pueden variar según condiciones particulares del inmueble, la demanda del mercado y el
         momento de comercialización.
       </p>

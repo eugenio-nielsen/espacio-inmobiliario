@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { slugifyUbicacion } from "@/lib/ubicaciones";
 import { ACLARATORIO } from "@/lib/estimador/aclaratorio";
+import FuentePrecios from "@/components/precios/FuentePrecios";
+import type { FuentePrecios as Fuente } from "@/lib/estimador/types";
 
 /**
  * Texto de apoyo del estimador: cómo funciona, qué se tiene en cuenta y las
@@ -23,7 +25,7 @@ export const PREGUNTAS_TASADOR: { q: string; a: string }[] = [
   },
   {
     q: "¿Tengo que dar la dirección exacta?",
-    a: "No, es opcional. Si la cargás, ubicamos el departamento en el mapa y, en los barrios donde distinguimos zonas, ajustamos el valor a la tuya: dentro de un mismo barrio el metro cuadrado puede cambiar bastante, así que es lo que más acerca la estimación al valor real. Alcanza con la calle y la altura, o con la esquina. Si preferís no darla por seguridad, no pasa nada: usamos el valor promedio del barrio.",
+    a: "No, es opcional. Si la cargás, ubicamos el departamento en el mapa y, en los barrios donde distinguimos zonas, ajustamos el valor a la tuya: dentro de un mismo barrio el metro cuadrado puede cambiar bastante, así que es lo que más acerca la estimación al valor real. Para ubicar la zona hacen falta la calle y la altura. Si preferís no darla por seguridad, no pasa nada: usamos el valor del barrio.",
   },
   {
     q: "¿Para qué barrios funciona?",
@@ -40,7 +42,7 @@ const BARRIOS_DESTACADOS = ["Palermo", "Belgrano", "Recoleta", "Caballito", "Vil
 const fmtMes = (iso: string) =>
   new Date(iso).toLocaleDateString("es-AR", { month: "long", year: "numeric", timeZone: "America/Argentina/Buenos_Aires" });
 
-export default function InfoTasador({ actualizado }: { actualizado?: string | null }) {
+export default function InfoTasador({ actualizado, fuente }: { actualizado?: string | null; fuente?: Fuente }) {
   return (
     <div className="ts-info">
       <section>
@@ -66,13 +68,15 @@ export default function InfoTasador({ actualizado }: { actualizado?: string | nu
       <section>
         <h2>De dónde salen los valores</h2>
         <p>
-          El punto de partida es un valor de referencia por metro cuadrado, en dólares, para cada barrio de la Ciudad. Lo carga y
-          lo actualiza el equipo de Espacio Inmobiliario{actualizado ? <>; la última actualización fue en <b>{fmtMes(actualizado)}</b></> : null}.
-          Es una referencia de mercado para departamentos usados, no el precio al que se cierra una operación.
+          El punto de partida es un valor de referencia por metro cuadrado, en dólares, para cada barrio de la Ciudad y, en
+          algunos, para zonas dentro del barrio. Lo carga y lo actualiza el equipo de Espacio Inmobiliario
+          {actualizado ? <>; la última actualización fue en <b>{fmtMes(actualizado)}</b></> : null}.
+          {fuente ? "" : " Es una referencia de mercado para departamentos usados, no el precio al que se cierra una operación."}
         </p>
+        {fuente && <p><FuentePrecios fuente={fuente} /></p>}
         <p>
           Si cargás la dirección, ubicamos el departamento en el mapa y, en los barrios donde distinguimos zonas, ajustamos el valor
-          a la tuya. Si preferís no cargarla, usamos el promedio del barrio. En cualquier caso, la estimación muestra con qué datos
+          a la tuya. Si preferís no cargarla, usamos el valor del barrio. En cualquier caso, la estimación muestra con qué datos
           se calculó y qué faltó completar para que el rango sea más preciso.
         </p>
       </section>

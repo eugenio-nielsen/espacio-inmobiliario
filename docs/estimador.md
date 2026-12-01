@@ -38,6 +38,22 @@ rango = valorEstimado ± spread(confianza)
 **Opción B — Directo en Supabase:**
 - Tabla `barrio_precios`, columna `precio_m2_usd`.
 
+**Opción C — Un corte completo (barrios, zonas, fuente y la nota del blog):**
+1. Copiar `scripts/datos/precios-2026-10.json` con el mes nuevo y actualizar valores y `fuente.periodo`.
+2. `node scripts/cargar-precios.mjs <archivo>` muestra los cambios sin escribir nada.
+3. Con `--aplicar` guarda una copia en `exports/` y escribe en la base.
+
+La nota `valor-del-metro-cuadrado-en-caba` se actualiza reemplazando frases puntuales. Si alguien la reescribió a mano y no coinciden, el script avisa y no escribe nada; con `--sin-nota` carga solo precios y zonas.
+
+## Zonas dentro de los barrios
+
+Viven en `config.zonas` y se editan en `/panel/estimador` → **Coeficientes**. Cada una tiene un contorno (o un círculo) y un precio propio (o un coeficiente sobre el barrio). Si la dirección cae en dos, gana la más chica. Solo se asigna zona si el mapa encuentra la altura exacta. Las zonas activas se muestran en `/precios-m2` y en la página del barrio.
+
+## Fuente e historial
+
+- `config.fuentePrecios` cita el origen de los valores en el sitio, el informe y el mail (hoy, Índice Roomix, CC BY 4.0, con ajustes propios).
+- `precios_historial` guarda cada cambio de barrio o zona (`supabase/migrations/add_precios_historial.sql`).
+
 ## Cómo modificar / sumar / quitar coeficientes
 
 En `/panel/estimador` → pestaña **Coeficientes**:

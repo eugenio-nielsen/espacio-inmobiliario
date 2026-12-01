@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_CONFIG } from "./config.default";
-import type { EstimadorConfig } from "./types";
+import type { EstimadorConfig, FuentePrecios } from "./types";
 import { getPreciosConFecha } from "@/lib/mercado";
 
 /** Mapa { barrio: precio_m2_usd } desde Supabase. */
@@ -30,6 +30,7 @@ function mergeConfig(saved: EstimadorConfig): EstimadorConfig {
     // Config guardada antes de que existieran los topes: se completan con los del default
     topesGrupo: saved.topesGrupo ?? DEFAULT_CONFIG.topesGrupo,
     zonas: saved.zonas ?? [],
+    fuentePrecios: saved.fuentePrecios,
     factores: (saved.factores ?? []).map(f => ({
       ...f,
       grupo: f.grupo ?? DEFAULT_CONFIG.factores.find(d => d.id === f.id)?.grupo,
@@ -46,14 +47,15 @@ function mergeConfig(saved: EstimadorConfig): EstimadorConfig {
  * Config del modelo desde Supabase.
  * Si la versión guardada difiere de la del código, se migra al nuevo default
  * (el modelo v2 reemplaza el tuning viejo por una base profesional). Los precios
- * por barrio viven en otra tabla y no se tocan.
+ * por barrio viven en otra tabla y no se tocan; las zonas y la fuente de los
+ * precios son datos de mercado, no ajustes del modelo, y se conservan.
  */
 export async function getEstimadorConfig(): Promise<EstimadorConfig> {
   const supabase = await createClient();
   const { data } = await supabase.from("estimador_config").select("config").eq("id", 1).maybeSingle();
   const saved = data?.config as EstimadorConfig | undefined;
   if (saved && saved.version === DEFAULT_CONFIG.version) return mergeConfig(saved);
-  return DEFAULT_CONFIG;
+  return { ...DEFAULT_CONFIG, zonas: saved?.zonas, fuentePrecios: saved?.fuentePrecios };
 }
 
 /** Lista de barrios con precio cargado (ordenada). */
@@ -64,13 +66,13 @@ export async function getBarriosDisponibles(): Promise<string[]> {
 
 /**
  * Lo que necesita el tasador para armarse: los barrios con precio, cuáles
- * tienen zonas cargadas (ahí la dirección ajusta el valor) y cuándo se
- * actualizaron por última vez los precios de referencia.
+ * tienen zonas cargadas (ahí la dirección ajusta el valor), cuándo se
+ * actualizaron por última vez los precios de referencia y de dónde salen.
  */
-export async function getContextoTasador(): Promise<{ barrios: string[]; barriosConZonas: string[]; actualizado: string | null }> {
+export async function getContextoTasador(): Promise<{ barrios: string[]; barriosConZonas: string[]; actualizado: string | null; fuente?: FuentePrecios }> {
   const [filas, config] = await Promise.all([getPreciosConFecha(), getEstimadorConfig()]);
   const barrios = filas.map(f => f.barrio).sort((a, b) => a.localeCompare(b, "es"));
   const barriosConZonas = [...new Set((config.zonas ?? []).filter(z => z.activa).map(z => z.barrio))];
   const actualizado = filas.reduce<string | null>((max, f) => (!max || f.actualizado > max ? f.actualizado : max), null);
-  return { barrios, barriosConZonas, actualizado };
+  return { barrios, barriosConZonas, actualizado, fuente: config.fuentePrecios };
 }

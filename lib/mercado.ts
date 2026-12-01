@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { BARRIOS_CABA } from "@/lib/ubicaciones";
+import { precioDeZona } from "@/lib/estimador/zonas";
+import type { EstimadorConfig } from "@/lib/estimador/types";
 
 export type PrecioBarrio = { barrio: string; precio: number; actualizado: string };
 
@@ -11,6 +13,29 @@ export async function getPreciosConFecha(): Promise<PrecioBarrio[]> {
 }
 
 export const fmtUsd = (n: number) => new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(Math.round(n));
+
+export type ZonaConPrecio = {
+  nombre: string;
+  precio: number;
+  /** Diferencia porcentual contra el valor del barrio (positiva = más cara). */
+  difPct: number;
+};
+
+/** Zonas activas de cada barrio con su valor del m², de la más cara a la más barata. */
+export function zonasConPrecio(config: Pick<EstimadorConfig, "zonas">, precios: Record<string, number>): Record<string, ZonaConPrecio[]> {
+  const porBarrio: Record<string, ZonaConPrecio[]> = {};
+  for (const z of config.zonas ?? []) {
+    const base = precios[z.barrio];
+    if (!z.activa || !base) continue;
+    const precio = Math.round(precioDeZona(z, base));
+    (porBarrio[z.barrio] ??= []).push({ nombre: z.nombre, precio, difPct: Math.round((precio / base - 1) * 100) });
+  }
+  for (const lista of Object.values(porBarrio)) lista.sort((a, b) => b.precio - a.precio);
+  return porBarrio;
+}
+
+/** "+15%", "−9%" o "igual": cómo queda una zona frente a su barrio. */
+export const fmtDif = (pct: number) => (pct === 0 ? "igual" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`);
 
 /** Superficies de ejemplo (m² cubiertos) que se muestran en cada barrio. */
 export const SUPERFICIES_EJEMPLO = [40, 60, 80] as const;

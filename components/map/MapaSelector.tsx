@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Circle, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Circle, CircleMarker, Polygon, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { pinIcon } from "./pin";
 
@@ -10,6 +10,9 @@ export type Enfoque = { lat: number; lng: number; zoom: number; n: number };
 /**
  * Mapa del formulario donde se marca la ubicación: se toca el mapa para
  * poner el pin o se arrastra el pin para ajustarlo.
+ *
+ * Con `contorno` dibuja un área en lugar del pin: cada toque se informa por
+ * `onElegir` (quien lo usa decide si lo suma como vértice).
  *
  * Solo mueve la vista cuando cambia `enfoque.n` (una búsqueda por
  * dirección, por ejemplo). Al tocar o arrastrar no recentra: el mapa
@@ -41,6 +44,8 @@ function AlTocar({ onElegir }: { onElegir: (lat: number, lng: number) => void })
   return null;
 }
 
+const TRAZO = { color: "#0E2C50", fillColor: "#0E2C50", fillOpacity: 0.1, weight: 1.5 };
+
 export default function MapaSelector({
   pos,
   aproximada,
@@ -48,6 +53,7 @@ export default function MapaSelector({
   onElegir,
   height = 300,
   radio,
+  contorno,
 }: {
   pos: { lat: number; lng: number } | null;
   aproximada: boolean;
@@ -56,6 +62,8 @@ export default function MapaSelector({
   height?: number;
   /** Radio en metros del círculo a dibujar; por defecto 400 m cuando la ubicación es aproximada. */
   radio?: number;
+  /** Vértices [lat, lng] de un área. Si viene (aunque esté vacío), no se muestra el pin. */
+  contorno?: [number, number][];
 }) {
   return (
     <div className="ub-mapa" style={{ height }}>
@@ -70,14 +78,22 @@ export default function MapaSelector({
         <Medir />
         <Enfocar enfoque={enfoque} />
         <AlTocar onElegir={onElegir} />
-        {pos && (aproximada || radio) && (
+        {contorno && (
+          <>
+            <Polygon positions={contorno} pathOptions={TRAZO} />
+            {contorno.map(([lat, lng], i) => (
+              <CircleMarker key={`${i}-${lat}-${lng}`} center={[lat, lng]} radius={3} pathOptions={{ ...TRAZO, fillOpacity: 1 }} />
+            ))}
+          </>
+        )}
+        {!contorno && pos && (aproximada || radio) && (
           <Circle
             center={[pos.lat, pos.lng]}
             radius={radio ?? 400}
-            pathOptions={{ color: "#0E2C50", fillColor: "#0E2C50", fillOpacity: 0.1, weight: 1.5 }}
+            pathOptions={TRAZO}
           />
         )}
-        {pos && (
+        {!contorno && pos && (
           <Marker
             position={[pos.lat, pos.lng]}
             icon={pinIcon}

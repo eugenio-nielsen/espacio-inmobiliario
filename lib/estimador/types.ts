@@ -83,19 +83,36 @@ export interface Factor {
 
 /**
  * Una zona dentro de un barrio (ej.: Palermo Soho dentro de Palermo) donde el
- * metro cuadrado vale distinto del promedio del barrio. Es un círculo: si la
- * dirección cae adentro, el precio de referencia se multiplica por `coef`.
+ * metro cuadrado vale distinto del promedio del barrio. Se delimita con un
+ * contorno o, si no tiene, con un círculo; y vale su precio propio o, si no
+ * tiene, el del barrio multiplicado por `coef`.
  */
 export interface ZonaMicro {
   id: string;
   nombre: string;
   barrio: string;
+  /** Centro del círculo; con contorno, el punto donde enfoca el mapa. */
   lat: number;
   lng: number;
+  /** Radio del círculo. Con contorno no se usa. */
   radioM: number;
-  /** Multiplica el precio de referencia del barrio (1.10 = 10% más caro). */
+  /** Multiplica el precio de referencia del barrio (1.10 = 10% más caro). Sin efecto si hay `precio`. */
   coef: number;
+  /** Valor propio del m² en US$. Si está, manda sobre el coeficiente. */
+  precio?: number;
+  /** Vértices [lat, lng] del contorno. Con tres o más, reemplaza al círculo. */
+  poligono?: [number, number][];
   activa: boolean;
+}
+
+/** De dónde salen los precios cargados, para citarlo donde se muestran. */
+export interface FuentePrecios {
+  nombre: string;
+  url: string;
+  /** Mes al que corresponden los datos, como se lee: "octubre de 2026". */
+  periodo: string;
+  licencia?: string;
+  licenciaUrl?: string;
 }
 
 export interface EstimadorConfig {
@@ -113,6 +130,8 @@ export interface EstimadorConfig {
    */
   /** Zonas dentro de los barrios, para ajustar el precio por la dirección. */
   zonas?: ZonaMicro[];
+  /** Fuente de los precios de barrios y zonas. Sin dato, son de carga propia. */
+  fuentePrecios?: FuentePrecios;
   topesGrupo?: Record<string, { label: string; min?: number; max?: number }>;
   factores: Factor[];
 }
@@ -145,6 +164,10 @@ export interface EstimadorResultado {
   topesAplicados: { grupo: string; label: string; antes: number; despues: number }[];
   /** Cuándo se actualizó por última vez el precio de referencia del barrio. */
   precioActualizado?: string;
+  /** Fuente del precio de referencia, si no es de carga propia. */
+  fuente?: FuentePrecios;
+  /** El barrio tiene zonas cargadas: con la dirección el valor puede cambiar. */
+  barrioConZonas?: boolean;
   /** Dónde cayó la dirección y si ajustó el precio. Ausente si no dio dirección o no se pudo ubicar. */
   ubicacion?: UbicacionEstimada;
   factoresPositivos: FactorAplicado[];
@@ -156,6 +179,8 @@ export interface UbicacionEstimada {
   lng: number;
   /** Barrio que el mapa le asigna a la dirección, si difiere del elegido. */
   barrioDetectado?: string;
-  /** Zona que ajustó el precio de referencia, si el barrio tiene zonas cargadas. */
-  zona?: { nombre: string; coef: number };
+  /** Se ubicó la calle pero no la altura: no alcanza para asignar zona. */
+  aproximada?: boolean;
+  /** Zona que ajustó el precio de referencia; `coef` es la diferencia contra el barrio. */
+  zona?: { nombre: string; coef: number; precio?: number };
 }

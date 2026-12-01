@@ -250,12 +250,12 @@ export default function Tasador({
               <BuscadorBarrio barrios={barrios} valor={input.barrio} onCambio={v => { set("barrio", v); setError(null); }} />
               <label className="ts-texto">
                 <span className="ts-rotulo">Dirección <em>(opcional)</em></span>
-                <input value={input.direccion} onChange={e => set("direccion", e.target.value)} placeholder="Ej.: Av. Santa Fe 1234, o la esquina" autoComplete="street-address" />
+                <input value={input.direccion} onChange={e => set("direccion", e.target.value)} placeholder="Ej.: Av. Santa Fe 1234" autoComplete="street-address" />
               </label>
               <p className="ts-dir-nota">
                 <strong>Es el dato que más afina la estimación:</strong> dentro de un mismo barrio, el valor del m² cambia bastante de
-                una zona a otra. Alcanza con la calle y la altura, o con la esquina. La usamos solo para ubicar la zona en un mapa
-                (a través de OpenStreetMap) y no se publica. Si preferís no cargarla, no hay problema: usamos el valor promedio del barrio.
+                una zona a otra. Para ubicar la tuya hacen falta la calle y la altura. La usamos solo para ubicar la zona en un mapa
+                (a través de OpenStreetMap) y no se publica. Si preferís no cargarla, no hay problema: usamos el valor del barrio.
               </p>
             </div>
           )}
