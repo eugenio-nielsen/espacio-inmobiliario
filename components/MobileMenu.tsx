@@ -9,8 +9,9 @@ import { signOut } from "@/lib/actions/auth";
 import "./menu-cuenta.css";
 import "./nav.css";
 
-// El mismo orden que la barra de escritorio: Propiedades, los
-// desplegables de lib/menu.ts (Sobre nosotros, Herramientas) y Contacto
+// El mismo orden que la barra de escritorio: Propiedades y los
+// desplegables de lib/menu.ts (Herramientas, Contacto). El buscador no va
+// acá: queda a la vista en la barra.
 
 export default function MobileMenu({
   loggedIn,
@@ -105,17 +106,6 @@ export default function MobileMenu({
                 </div>
               );
             })}
-
-            <p className="nv-m-grupo">Escribinos</p>
-            <Link
-              href="/contacto"
-              className="nv-m-item"
-              aria-current={ruta === "/contacto" ? "page" : undefined}
-              onClick={cerrar}
-              style={{ gridTemplateColumns: "1fr" }}
-            >
-              <span className="nv-t">Contacto</span>
-            </Link>
 
             <div className="nv-m-pie">
               {loggedIn ? (

@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { DESPLEGABLES, romano, hrefActivo, type Desplegable } from "@/lib/menu";
 
 /**
- * Los desplegables del menú de escritorio ("Sobre nosotros", "Herramientas").
+ * Los desplegables del menú de escritorio ("Herramientas", "Contacto").
  * Los grupos y sus rótulos vienen de lib/menu.ts; un grupo sin rótulo se
  * muestra sin encabezado, separado del anterior por un filete.
  *

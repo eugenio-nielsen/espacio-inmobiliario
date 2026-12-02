@@ -43,7 +43,52 @@
 }
 .nv-logo { flex-shrink: 0; display: block; }
 
-.nav-links-desktop.nv-nav { gap: clamp(18px, 2.3vw, 34px); }
+.nav-links-desktop.nv-nav { gap: clamp(14px, 1.7vw, 26px); flex-shrink: 0; }
+
+/* ── El buscador de propiedades ────────────────────────────── */
+/* Se queda con el lugar que sobra entre el logo y las secciones */
+.nv-busca {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 250px;
+  height: 40px;
+  margin-right: auto;
+  background: var(--cream);
+  border: 1px solid var(--line-200);
+  border-radius: 2px;
+  transition: border-color .3s var(--ease-out), background .3s var(--ease-out);
+}
+.nv-busca:focus-within { background: #fff; border-color: var(--gold-500); }
+.nv-busca-campo {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0 0 0 12px;
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  color: var(--navy-800);
+  text-overflow: ellipsis;
+}
+.nv-busca-campo::placeholder { color: var(--ink-500); }
+.nv-busca-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--gold-700);
+  cursor: pointer;
+}
+.nv-busca-btn:focus-visible { outline: 2px solid var(--gold-500); outline-offset: -2px; }
 
 /* ── Enlaces ───────────────────────────────────────────────── */
 .nav-links-desktop .nv-link {
@@ -380,3 +425,21 @@
    botón flotante de asesoría): el panel vive dentro de ella y, con su z-index
    de 20, quedaba tapado por ese botón. */
 .nv:has(.mobile-menu-panel) { z-index: 60; }
+
+/* Por debajo de 1100px las secciones no entran junto al buscador: la barra
+   queda en logo, buscador y botón de menú */
+@media (max-width: 1099px) {
+  .nv .nav-links-desktop { display: none !important; }
+  .nv .mobile-menu-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    cursor: pointer;
+  }
+  .nv-in { gap: 14px; }
+  .nv-busca { max-width: 420px; }
+  /* Con menos de 16px, el iPhone hace zoom al tocar el campo */
+  .nv-busca-campo { font-size: 16px; }
+}

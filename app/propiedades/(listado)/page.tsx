@@ -133,7 +133,8 @@ export default async function PropiedadesPage({
         </div>
 
         {/* Filters */}
-        <ListadoFilters current={sp} />
+        {/* La key reinicia los campos cuando la búsqueda cambia desde afuera (el buscador de la barra) */}
+        <ListadoFilters key={filtros} current={sp} />
 
         {/* Result count + sort */}
         <div style={{

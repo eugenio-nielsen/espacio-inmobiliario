@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /**
- * Un destino de la barra (Propiedades, Contacto). Es de cliente solo para
+ * Un destino de la barra (Propiedades, Ingresar). Es de cliente solo para
  * saber en qué página está: la sección actual queda subrayada en dorado.
  */
 export default function NavLink({

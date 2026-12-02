@@ -1,4 +1,4 @@
-import { Search, Tag, BookOpen, HelpCircle, Building2, Plus, UserRound, ShieldCheck, MessagesSquare, GraduationCap, type LucideIcon } from "lucide-react";
+import { Search, Tag, BookOpen, HelpCircle, Building2, Plus, UserRound, ShieldCheck, MessagesSquare, GraduationCap, Mail, type LucideIcon } from "lucide-react";
 import { HERRAMIENTAS } from "@/lib/herramientas";
 
 export type ItemMenu = {
@@ -23,10 +23,11 @@ export type Desplegable = { titulo: string; grupos: GrupoMenu[] };
  * Desplegables del menú principal. La barra queda en tres entradas:
  * "Propiedades" (link directo) y estos dos.
  *
- *   · "Sobre nosotros": qué hacemos (los servicios para comprar y para
- *     vender) y cómo trabajamos. "Quiénes somos" vive en el footer.
  *   · "Herramientas": lo que se usa y se consulta: el estimador, la
  *     calculadora del Registro, el blog, el foro y la Cátedra.
+ *   · "Contacto": primero escribirnos; después qué hacemos (los servicios
+ *     para comprar y para vender) y cómo trabajamos. "Quiénes somos" vive
+ *     en el footer.
  *
  * "Propiedades" es el destino principal del sitio y el Navbar lo destaca
  * sobre el resto.
@@ -40,8 +41,26 @@ export type Desplegable = { titulo: string; grupos: GrupoMenu[] };
  */
 export const DESPLEGABLES: Desplegable[] = [
   {
-    titulo: "Sobre nosotros",
+    titulo: "Herramientas",
     grupos: [
+      {
+        items: [
+          ...HERRAMIENTAS,
+          { href: "/blog", label: "Blog", detalle: "Guías para comprar y vender con información", icon: BookOpen },
+          { href: "/foro", label: "Foro", detalle: "Tertulia Inmobiliaria: preguntá y debatí con otros", icon: MessagesSquare, pro: true },
+          { href: "/catedra", label: "Cátedra Inmobiliaria", detalle: "Para estudiantes y recién matriculados", icon: GraduationCap, pro: true },
+        ],
+      },
+    ],
+  },
+  {
+    titulo: "Contacto",
+    grupos: [
+      {
+        items: [
+          { href: "/contacto", label: "Contacto", detalle: "Escribinos: te responde Eugenio Nielsen", icon: Mail },
+        ],
+      },
       {
         titulo: "Servicios",
         items: [
@@ -52,19 +71,6 @@ export const DESPLEGABLES: Desplegable[] = [
       {
         items: [
           { href: "/como-funciona", label: "Cómo funciona", detalle: "El proceso, paso a paso", icon: HelpCircle },
-        ],
-      },
-    ],
-  },
-  {
-    titulo: "Herramientas",
-    grupos: [
-      {
-        items: [
-          ...HERRAMIENTAS,
-          { href: "/blog", label: "Blog", detalle: "Guías para comprar y vender con información", icon: BookOpen },
-          { href: "/foro", label: "Foro", detalle: "Tertulia Inmobiliaria: preguntá y debatí con otros", icon: MessagesSquare, pro: true },
-          { href: "/catedra", label: "Cátedra Inmobiliaria", detalle: "Para estudiantes y recién matriculados", icon: GraduationCap, pro: true },
         ],
       },
     ],
