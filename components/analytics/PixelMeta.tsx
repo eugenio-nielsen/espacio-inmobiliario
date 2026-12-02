@@ -1,11 +1,21 @@
 import Script from "next/script";
 
-/** Conjunto de datos (píxel) de Espacio Inmobiliario en Meta. */
-const PIXEL_ID = "2144796183091423";
+/**
+ * Conjuntos de datos (píxeles) de Meta, de dos cuentas distintas. Los dos
+ * reciben exactamente lo mismo.
+ */
+const PIXEL_IDS = [
+  "2144796183091423", // Espacio Inmobiliario
+  "2898793853586689", // segunda cuenta
+];
 
 /**
  * Píxel de Meta: el código base que entrega Meta, para medir los anuncios y
  * armar públicos.
+ *
+ * Para varios píxeles va un solo código base con un `init` por cada uno: cada
+ * `fbq('track', …)` les llega a todos. Pegar el código de otro píxel aparte
+ * contaría dos veces las visitas del primero.
  *
  * Solo hay que montarlo una vez: las navegaciones dentro del sitio las cuenta
  * solo (fbevents.js escucha los cambios de historial y manda otro PageView),
@@ -31,7 +41,7 @@ export default function PixelMeta() {
             t.src=v;s=b.getElementsByTagName(e)[0];
             s.parentNode.insertBefore(t,s)}(window, document,'script',
             'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${PIXEL_ID}');
+            ${PIXEL_IDS.map((id) => `fbq('init', '${id}');`).join(" ")}
             fbq('track', 'PageView');
             (window.colaPixel || []).forEach(function (e) { fbq.apply(null, e); });
           }
@@ -39,13 +49,16 @@ export default function PixelMeta() {
       </Script>
       {/* Para navegadores sin JavaScript */}
       <noscript>
-        <img
-          height="1"
-          width="1"
-          style={{ display: "none" }}
-          alt=""
-          src={`https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1`}
-        />
+        {PIXEL_IDS.map((id) => (
+          <img
+            key={id}
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            alt=""
+            src={`https://www.facebook.com/tr?id=${id}&ev=PageView&noscript=1`}
+          />
+        ))}
       </noscript>
     </>
   );
