@@ -13,10 +13,10 @@ import "./nav.css";
 /**
  * La barra del sitio. Estilos en nav.css (prefijo .nv-).
  *
- * De izquierda a derecha: el logo, el buscador de propiedades, las
- * secciones (Propiedades, y los desplegables de lib/menu.ts: Herramientas y
- * Contacto), un filete vertical y, aparte, lo de la cuenta: Ingresar o el
- * menú del usuario, y la acción principal, Publicar propiedad.
+ * A la izquierda, el logo y pegadas a él las secciones (Propiedades, y los
+ * desplegables de lib/menu.ts: Herramientas y Contacto). Del otro lado, el
+ * buscador de propiedades, un filete vertical y lo de la cuenta: Ingresar o
+ * el menú del usuario, y la acción principal, Publicar propiedad.
  *
  * En pantallas angostas quedan el logo, el buscador y el botón de menú.
  */
@@ -33,14 +33,16 @@ export default async function Navbar() {
           <Logo className="h-12 w-auto" />
         </Link>
 
+        <nav className="nav-links-desktop nv-nav" aria-label="Principal">
+          <NavLink href="/propiedades" className="nv-link-principal nav-hide-mobile">Propiedades</NavLink>
+          <NavDesplegables />
+        </nav>
+
         <BuscadorPropiedades />
 
         <MobileMenu loggedIn={!!user} nombre={profile?.nombre} email={user?.email} esAdmin={esAdmin} />
 
-        <nav className="nav-links-desktop nv-nav" aria-label="Principal">
-          <NavLink href="/propiedades" className="nv-link-principal nav-hide-mobile">Propiedades</NavLink>
-          <NavDesplegables />
-
+        <nav className="nav-links-desktop nv-nav" aria-label="Cuenta">
           <span className="nv-sep" aria-hidden="true" />
 
           {user ? (

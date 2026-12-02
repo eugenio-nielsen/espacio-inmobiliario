@@ -46,14 +46,14 @@
 .nav-links-desktop.nv-nav { gap: clamp(14px, 1.7vw, 26px); flex-shrink: 0; }
 
 /* ── El buscador de propiedades ────────────────────────────── */
-/* Se queda con el lugar que sobra entre el logo y las secciones */
+/* Va a la derecha, con el lugar que dejan las secciones y la cuenta */
 .nv-busca {
   display: flex;
   flex: 1 1 0;
   min-width: 0;
   max-width: 250px;
   height: 40px;
-  margin-right: auto;
+  margin-left: auto;
   background: var(--cream);
   border: 1px solid var(--line-200);
   border-radius: 2px;
