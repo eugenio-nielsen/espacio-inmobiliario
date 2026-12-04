@@ -52,18 +52,31 @@ async function uploadFotos(supabase: Awaited<ReturnType<typeof createClient>>, u
 }
 
 /**
- * Precio y expensas como se escribieron ("47.500" son 47500). Si alguno no
- * se entiende, devuelve el error en lugar de guardar otra cifra.
+ * Precio, expensas y superficies como se escribieron ("47.500" son 47500).
+ * Si algo no se entiende, devuelve el error en lugar de guardar otra cifra.
  */
-function montosDe(formData: FormData) {
-  const precio = leerMonto(String(formData.get("precio") ?? ""));
-  if (precio === null) return { error: "No entendimos el precio. Escribilo así: 150.000" };
+function cifrasDe(formData: FormData) {
+  const errores: string[] = [];
+  const leer = (campo: string, error: string) => {
+    const escrito = String(formData.get(campo) ?? "").trim();
+    const n = escrito ? leerMonto(escrito) : null;
+    if (escrito && n === null) errores.push(error);
+    return n;
+  };
+  const sinPrecio = "No entendimos el precio. Escribilo así: 150.000";
+  const sinSuperficie = "No entendimos una superficie. Escribila así: 1.200 o 38,5";
 
-  const escrito = String(formData.get("expensas") ?? "").trim();
-  const expensas = escrito ? leerMonto(escrito) : null;
-  if (escrito && expensas === null) return { error: "No entendimos las expensas. Escribilas así: 180.000" };
+  const precio = leer("precio", sinPrecio);
+  const expensas = leer("expensas", "No entendimos las expensas. Escribilas así: 180.000");
+  const superficies = {
+    superficie_total: leer("superficie_total", sinSuperficie),
+    superficie_cubierta: leer("superficie_cubierta", sinSuperficie),
+    superficie_balcon: leer("superficie_balcon", sinSuperficie),
+    superficie_descubierta: leer("superficie_descubierta", sinSuperficie),
+  };
 
-  return { precio, expensas };
+  if (precio === null || errores.length) return { error: errores[0] ?? sinPrecio };
+  return { precio, expensas, superficies };
 }
 
 /**
@@ -91,9 +104,9 @@ export async function createProperty(formData: FormData) {
   if (!user) return { error: "No autenticado" };
 
   // Antes de subir fotos, para no dejar archivos huérfanos
-  const montos = montosDe(formData);
-  if ("error" in montos) return { error: montos.error };
-  const { precio, expensas } = montos;
+  const cifras = cifrasDe(formData);
+  if ("error" in cifras) return { error: cifras.error };
+  const { precio, expensas, superficies } = cifras;
 
   // A partir de TOPE_SIN_VALIDAR publicaciones hace falta tener la
   // identidad validada. Se cuenta antes de subir las fotos para no
@@ -150,10 +163,7 @@ export async function createProperty(formData: FormData) {
       ciudad: formData.get("ciudad"),
       barrio,
       direccion: formData.get("direccion"),
-      superficie_total: formData.get("superficie_total") ? Number(formData.get("superficie_total")) : null,
-      superficie_cubierta: formData.get("superficie_cubierta") ? Number(formData.get("superficie_cubierta")) : null,
-      superficie_balcon: formData.get("superficie_balcon") ? Number(formData.get("superficie_balcon")) : null,
-      superficie_descubierta: formData.get("superficie_descubierta") ? Number(formData.get("superficie_descubierta")) : null,
+      ...superficies,
       ambientes: formData.get("ambientes") ? Number(formData.get("ambientes")) : null,
       dormitorios: formData.get("dormitorios") ? Number(formData.get("dormitorios")) : null,
       banos: formData.get("banos") ? Number(formData.get("banos")) : null,
@@ -232,9 +242,9 @@ export async function updateProperty(id: string, formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado" };
 
-  const montos = montosDe(formData);
-  if ("error" in montos) return { error: montos.error };
-  const { precio, expensas } = montos;
+  const cifras = cifrasDe(formData);
+  if ("error" in cifras) return { error: cifras.error };
+  const { precio, expensas, superficies } = cifras;
 
   const subidas = await subirEnOrden(supabase, user.id, formData.getAll("fotos_nuevas") as File[]);
   const fotosExistentes = formData.getAll("fotos_existentes") as string[];
@@ -277,10 +287,7 @@ export async function updateProperty(id: string, formData: FormData) {
       ciudad: formData.get("ciudad"),
       barrio,
       direccion: formData.get("direccion"),
-      superficie_total: formData.get("superficie_total") ? Number(formData.get("superficie_total")) : null,
-      superficie_cubierta: formData.get("superficie_cubierta") ? Number(formData.get("superficie_cubierta")) : null,
-      superficie_balcon: formData.get("superficie_balcon") ? Number(formData.get("superficie_balcon")) : null,
-      superficie_descubierta: formData.get("superficie_descubierta") ? Number(formData.get("superficie_descubierta")) : null,
+      ...superficies,
       ambientes: formData.get("ambientes") ? Number(formData.get("ambientes")) : null,
       dormitorios: formData.get("dormitorios") ? Number(formData.get("dormitorios")) : null,
       banos: formData.get("banos") ? Number(formData.get("banos")) : null,

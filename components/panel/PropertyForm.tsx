@@ -111,15 +111,16 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
       return v !== null && v !== "" ? Number(v) : undefined;
     };
     const str = (k: string) => ((fd.get(k) as string)?.trim() || undefined);
+    const metros = (k: string) => leerMonto(String(fd.get(k) ?? "")) ?? undefined;
     return {
       tipo: str("tipo"),
       barrio: str("barrio"),
       ciudad: str("ciudad"),
       direccion: str("direccion"),
-      superficie_total: num("superficie_total"),
-      superficie_cubierta: num("superficie_cubierta"),
-      superficie_balcon: num("superficie_balcon"),
-      superficie_descubierta: num("superficie_descubierta"),
+      superficie_total: metros("superficie_total"),
+      superficie_cubierta: metros("superficie_cubierta"),
+      superficie_balcon: metros("superficie_balcon"),
+      superficie_descubierta: metros("superficie_descubierta"),
       ambientes: num("ambientes"),
       dormitorios: num("dormitorios"),
       banos: num("banos"),
@@ -208,9 +209,10 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
     }
     return "";
   });
-  const supTotal = Math.round(
-    ((parseFloat(supCubierta) || 0) + (parseFloat(supBalcon) || 0) + (parseFloat(supDescubierta) || 0)) * 100
-  ) / 100;
+  // Igual que los montos: "1.200" m² son mil doscientos
+  const metros = [supCubierta, supBalcon, supDescubierta];
+  const supIlegible = metros.some(m => m.trim() && leerMonto(m) === null);
+  const supTotal = supIlegible ? 0 : Math.round(metros.reduce((t, m) => t + (leerMonto(m) ?? 0), 0) * 100) / 100;
 
   // Ubicación
   const [zona, setZona] = useState<Zona | "">(() => {
@@ -366,6 +368,7 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
       else if (!zona) falta = "Elegí la zona.";
       else if (!barrio) falta = "Elegí el barrio o la localidad.";
     }
+    if (i === 1 && supIlegible) falta = "No entendimos una superficie. Escribila así: 1.200 o 38,5";
     if (i === 3) {
       if (!precio.trim()) falta = "Poné el precio para seguir.";
       else if (montoPrecio === null) falta = "No entendimos el precio. Escribilo así: 150.000";
@@ -373,7 +376,7 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
     }
     if (i === ULTIMO && !titulo.trim()) falta = "La publicación necesita un título.";
 
-    // Números fuera de rango (negativos, decimales de más)
+    // Contadores fuera de rango
     const campos = formRef.current?.querySelectorAll<HTMLInputElement>(`[data-paso="${i}"] input`);
     const malo = Array.from(campos ?? []).find(c => !c.checkValidity());
 
@@ -458,8 +461,8 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
   const campoNumero = (nombre: string, etiqueta: string, valor: string, cambiar: (v: string) => void) => (
     <label className="pf-metros">
       <span>{etiqueta}</span>
-      <input name={nombre} type="number" inputMode="decimal" min={0} step="0.01" value={valor}
-        onChange={e => cambiar(e.target.value)} placeholder="0" />
+      <input name={nombre} type="text" inputMode="decimal" autoComplete="off" value={valor}
+        onChange={e => { cambiar(e.target.value); setError(null); }} placeholder="0" />
     </label>
   );
 
@@ -587,6 +590,9 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
                   </div>
                 </div>
                 <input name="superficie_total" type="hidden" value={supTotal || ""} />
+                {supIlegible && (
+                  <span className="ts-num-leyenda" aria-live="polite">No entendemos una superficie. Escribila así: 1.200 o 38,5</span>
+                )}
               </div>
 
               <div className="ts-seccion">

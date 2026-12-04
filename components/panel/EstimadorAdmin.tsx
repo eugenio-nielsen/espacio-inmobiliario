@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Save, Check, Plus, Trash2, Search } from "lucide-react";
 import { updatePrecioBarrio, saveConfig } from "@/lib/actions/estimador";
 import type { EstimadorConfig, Factor } from "@/lib/estimador/types";
+import { leerMonto } from "@/lib/utils/montos";
 import ZonasEditor from "@/components/panel/ZonasEditor";
 
 const inp: React.CSSProperties = {
@@ -45,17 +46,23 @@ export default function EstimadorAdmin({ initialPrecios, initialConfig }: {
 
 // ── Precios por barrio ─────────────────────────────────────────
 function PreciosEditor({ rows }: { rows: PrecioRow[] }) {
-  const [values, setValues] = useState<Record<string, number>>(
-    Object.fromEntries(rows.map(r => [r.barrio, r.precio]))
+  // Como texto: "2.500" son dos mil quinientos
+  const [values, setValues] = useState<Record<string, string>>(
+    Object.fromEntries(rows.map(r => [r.barrio, String(r.precio)]))
   );
   const [saved, setSaved] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [isPending, startTransition] = useTransition();
 
   function save(barrio: string) {
+    setError(null);
+    const precio = leerMonto(values[barrio]);
+    if (precio === null) { setError(`${barrio}: no entendimos el precio. Escribilo así: 2.500`); return; }
     startTransition(async () => {
-      const r = await updatePrecioBarrio(barrio, values[barrio]);
+      const r = await updatePrecioBarrio(barrio, precio);
       if (r.ok) { setSaved(barrio); setTimeout(() => setSaved(null), 1500); }
+      else setError(`${barrio}: ${r.error || "no se pudo guardar."}`);
     });
   }
 
@@ -67,6 +74,9 @@ function PreciosEditor({ rows }: { rows: PrecioRow[] }) {
       <p style={{ fontFamily: "var(--font-sans)", fontSize: 12.5, color: "var(--ink-500)", margin: "0 0 16px" }}>
         Editá el valor y guardá cada barrio. Estos precios son la base del cálculo.
       </p>
+      {error && (
+        <p role="alert" style={{ fontFamily: "var(--font-sans)", fontSize: 12.5, color: "#DC2626", margin: "0 0 12px" }}>{error}</p>
+      )}
 
       <div style={{ position: "relative", marginBottom: 14 }}>
         <Search size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ink-400)" }} />
@@ -78,10 +88,12 @@ function PreciosEditor({ rows }: { rows: PrecioRow[] }) {
           <div key={r.barrio} style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--ink-700)", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.barrio}</span>
             <input
-              type="number"
+              type="text"
+              inputMode="decimal"
+              aria-label={`Precio por m² de ${r.barrio}`}
               style={{ ...inp, width: 90 }}
               value={values[r.barrio]}
-              onChange={e => setValues(v => ({ ...v, [r.barrio]: Number(e.target.value) }))}
+              onChange={e => setValues(v => ({ ...v, [r.barrio]: e.target.value }))}
             />
             <button onClick={() => save(r.barrio)} disabled={isPending} title="Guardar" style={{
               display: "inline-flex", alignItems: "center", justifyContent: "center",

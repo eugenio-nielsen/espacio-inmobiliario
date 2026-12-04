@@ -76,7 +76,8 @@ export async function guardarLead(data: {
 export async function updatePrecioBarrio(barrio: string, precio: number): Promise<{ ok: boolean; error?: string }> {
   try {
     await assertAdmin();
-    if (!Number.isFinite(precio) || precio <= 0) return { ok: false, error: "Precio inválido." };
+    // El mismo rango que el precio propio de una zona
+    if (!(precio >= 300 && precio <= 20000)) return { ok: false, error: "El precio por m² tiene que estar entre US$ 300 y 20.000." };
     const admin = createAdminClient();
     const { error } = await admin
       .from("barrio_precios")

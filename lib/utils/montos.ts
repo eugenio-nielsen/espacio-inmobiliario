@@ -1,6 +1,6 @@
-// Montos escritos a mano. En Argentina "47.500" son cuarenta y siete mil
-// quinientos, pero Number() lo lee como 47,5. Lo usan el formulario (para
-// mostrar lo que entendió) y el servidor (para guardarlo).
+// Cifras escritas a mano (montos y superficies). En Argentina "47.500" son
+// cuarenta y siete mil quinientos, pero Number() lo lee como 47,5. Lo usan
+// los formularios (para mostrar lo que entendieron) y el servidor.
 
 /** Entero, solo o separado en miles con el mismo signo en todo el número. */
 const ENTERO = /^(\d+|\d{1,3}([.,])\d{3}(\2\d{3})*)$/;
