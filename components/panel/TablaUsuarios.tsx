@@ -26,7 +26,7 @@ const fecha = (iso: string) =>
 
 export default function TablaUsuarios({ usuarios }: { usuarios: FilaUsuario[] }) {
   const [busqueda, setBusqueda] = useState("");
-  const [orden, setOrden] = useState<Orden>("actividad");
+  const [orden, setOrden] = useState<Orden>("alta");
   const [expandido, setExpandido] = useState<string | null>(null);
 
   const filas = useMemo(() => {
