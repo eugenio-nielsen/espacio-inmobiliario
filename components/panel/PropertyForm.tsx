@@ -8,6 +8,7 @@ import { createProperty, updateProperty } from "@/lib/actions/properties";
 import { generarDescripcionIA } from "@/lib/actions/descripcion";
 import type { CamposDescripcion } from "@/lib/ai/descripcion";
 import { compressImage } from "@/lib/utils/compressImage";
+import { leerMonto, precioInverosimil } from "@/lib/utils/montos";
 import type { Property } from "@/lib/types";
 import { ZONAS, UBICACIONES, type Zona } from "@/lib/ubicaciones";
 import UbicacionEnMapa from "@/components/panel/UbicacionEnMapa";
@@ -365,7 +366,11 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
       else if (!zona) falta = "Elegí la zona.";
       else if (!barrio) falta = "Elegí el barrio o la localidad.";
     }
-    if (i === 3 && precio === "") falta = "Poné el precio para seguir.";
+    if (i === 3) {
+      if (!precio.trim()) falta = "Poné el precio para seguir.";
+      else if (montoPrecio === null) falta = "No entendimos el precio. Escribilo así: 150.000";
+      else if (expensas.trim() && montoExpensas === null) falta = "No entendimos las expensas. Escribilas así: 180.000";
+    }
     if (i === ULTIMO && !titulo.trim()) falta = "La publicación necesita un título.";
 
     // Números fuera de rango (negativos, decimales de más)
@@ -417,7 +422,11 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
   const titulo = tituloPropio ?? tituloSugerido(tipo, ambientes, barrio);
 
   const listaBarrios = barrio && !barrios.includes(barrio) ? [barrio, ...barrios] : barrios;
-  const precioTxt = precio !== "" && Number(precio) > 0 ? `${moneda} ${num(Number(precio))}` : null;
+  // Lo que se entendió de cada monto escrito (null: no se entiende)
+  const montoPrecio = leerMonto(precio);
+  const montoExpensas = leerMonto(expensas);
+  const precioTxt = montoPrecio ? `${moneda} ${num(montoPrecio)}` : null;
+  const expensasTxt = montoExpensas !== null ? `ARS ${num(montoExpensas)}` : null;
   const distribucion = esCochera ? null : [
     ambientes != null ? `${ambientes} amb.` : null,
     dormitorios != null ? `${dormitorios} dorm.` : null,
@@ -748,12 +757,26 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
                   <div className="pf-moneda">
                     <Opciones nombre="Moneda" opciones={MONEDAS} valor={moneda} onCambio={setMoneda} columnas={2} />
                   </div>
-                  <input name="precio" type="number" inputMode="decimal" min={0} step="0.01" value={precio}
+                  {/* De texto, no numérico: "47.500" tiene que llegar tal cual */}
+                  <input name="precio" type="text" inputMode="decimal" autoComplete="off" value={precio}
                     onChange={e => { setPrecio(e.target.value); setError(null); }}
-                    placeholder="150000" aria-label="Precio" />
+                    placeholder="150.000" aria-label="Precio" />
                 </div>
                 <input type="hidden" name="moneda" value={moneda} />
-                {precioTxt && <span className="ts-num-leyenda">{precioTxt}</span>}
+                {precio.trim() && (
+                  <span className="ts-num-leyenda" aria-live="polite">
+                    {montoPrecio === null ? "No entendemos ese monto. Escribilo así: 150.000" : `Se publica como ${moneda} ${num(montoPrecio)}`}
+                  </span>
+                )}
+                {montoPrecio !== null && precioInverosimil(montoPrecio, moneda) && (
+                  <p className="ff-aviso" role="status">
+                    <Info size={13} strokeWidth={2} aria-hidden="true" />
+                    <span>
+                      <strong>¿Está bien el precio?</strong> {moneda} {num(montoPrecio)} es muy poco para una venta.
+                      Revisá que la cifra esté completa y la moneda.
+                    </span>
+                  </p>
+                )}
               </div>
               {tipo === "departamento" && zona === "Ciudad Autónoma de Buenos Aires" && (
                 <p className="ts-dir-nota">
@@ -764,8 +787,13 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
               )}
               <label className="ts-texto">
                 <span className="ts-rotulo">Expensas <em>(opcional · pesos por mes)</em></span>
-                <input name="expensas" type="number" inputMode="numeric" min={0} value={expensas}
-                  onChange={e => setExpensas(e.target.value)} placeholder="Ej.: 180000" />
+                <input name="expensas" type="text" inputMode="decimal" autoComplete="off" value={expensas}
+                  onChange={e => { setExpensas(e.target.value); setError(null); }} placeholder="Ej.: 180.000" />
+                {expensas.trim() && (
+                  <span className="ts-num-leyenda" aria-live="polite">
+                    {expensasTxt ? `${expensasTxt} por mes` : "No entendemos ese monto. Escribilo así: 180.000"}
+                  </span>
+                )}
               </label>
               <div className="ts-sws">
                 <Interruptor etiqueta="Apto crédito hipotecario" valor={aptoCredito} onCambio={setAptoCredito} />
@@ -877,7 +905,7 @@ export default function PropertyForm({ mode, property, volverA = "/panel", aviso
               { k: "Dirección", v: direccion.trim() || null },
               { k: "Superficie", v: supTotal ? `${num(supTotal)} m²` : null },
               { k: "Distribución", v: distribucion },
-              { k: "Expensas", v: expensas !== "" ? `ARS ${num(Number(expensas))}` : null },
+              { k: "Expensas", v: expensasTxt },
               { k: "Fotos", v: fotos.length ? String(fotos.length) : null },
             ]}
           />

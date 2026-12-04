@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ADMIN_EMAIL } from "@/lib/foro/servidor";
 import { slugifyUbicacion } from "@/lib/ubicaciones";
 import { buildPropertyUrl } from "@/lib/utils/urls";
+import { leerMonto } from "@/lib/utils/montos";
 import { geocodeProperty, type GeoResult } from "@/lib/utils/geocode";
 import { sendNewPropertyToAdmin, sendPropiedadPublicada } from "@/lib/email";
 import { TOPE_SIN_VALIDAR } from "@/lib/types";
@@ -51,6 +52,21 @@ async function uploadFotos(supabase: Awaited<ReturnType<typeof createClient>>, u
 }
 
 /**
+ * Precio y expensas como se escribieron ("47.500" son 47500). Si alguno no
+ * se entiende, devuelve el error en lugar de guardar otra cifra.
+ */
+function montosDe(formData: FormData) {
+  const precio = leerMonto(String(formData.get("precio") ?? ""));
+  if (precio === null) return { error: "No entendimos el precio. Escribilo así: 150.000" };
+
+  const escrito = String(formData.get("expensas") ?? "").trim();
+  const expensas = escrito ? leerMonto(escrito) : null;
+  if (escrito && expensas === null) return { error: "No entendimos las expensas. Escribilas así: 180.000" };
+
+  return { precio, expensas };
+}
+
+/**
  * Ubicación marcada en el mapa del formulario (pin puesto a mano o
  * confirmado). Si viene, manda sobre la geocodificación: en islas del
  * Delta o lotes sin calle el buscador no encuentra nada, y re-geocodificar
@@ -73,6 +89,11 @@ export async function createProperty(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado" };
+
+  // Antes de subir fotos, para no dejar archivos huérfanos
+  const montos = montosDe(formData);
+  if ("error" in montos) return { error: montos.error };
+  const { precio, expensas } = montos;
 
   // A partir de TOPE_SIN_VALIDAR publicaciones hace falta tener la
   // identidad validada. Se cuenta antes de subir las fotos para no
@@ -123,7 +144,7 @@ export async function createProperty(formData: FormData) {
       descripcion: formData.get("descripcion"),
       tipo,
       operacion,
-      precio: Number(formData.get("precio")),
+      precio,
       moneda: formData.get("moneda") || "USD",
       provincia: formData.get("provincia"),
       ciudad: formData.get("ciudad"),
@@ -140,7 +161,7 @@ export async function createProperty(formData: FormData) {
       apto_credito: formData.getAll("apto_credito").includes("true"),
       orientacion: formData.get("orientacion") || null,
       disposicion: formData.get("disposicion") || null,
-      expensas: formData.get("expensas") ? Number(formData.get("expensas")) : null,
+      expensas,
       antiguedad: formData.get("antiguedad") !== null && formData.get("antiguedad") !== "" ? Number(formData.get("antiguedad")) : null,
       estado: formData.get("estado") || null,
       piso: (formData.get("piso") as string)?.trim() || null,
@@ -170,7 +191,7 @@ export async function createProperty(formData: FormData) {
     await sendNewPropertyToAdmin({
       titulo: data.titulo,
       tipo: formData.get("tipo") as string,
-      precio: Number(formData.get("precio")),
+      precio,
       moneda: (formData.get("moneda") as string) || "USD",
       barrio: formData.get("barrio") as string,
       ciudad: formData.get("ciudad") as string,
@@ -189,7 +210,7 @@ export async function createProperty(formData: FormData) {
           titulo: data.titulo,
           tipo: formData.get("tipo") as string,
           ubicacion: [formData.get("barrio"), formData.get("ciudad")].filter(Boolean).join(", "),
-          precio: Number(formData.get("precio")),
+          precio,
           moneda: (formData.get("moneda") as string) || "USD",
           publicUrl,
           cantidadFotos: fotoUrls.filter(Boolean).length,
@@ -210,6 +231,10 @@ export async function updateProperty(id: string, formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado" };
+
+  const montos = montosDe(formData);
+  if ("error" in montos) return { error: montos.error };
+  const { precio, expensas } = montos;
 
   const subidas = await subirEnOrden(supabase, user.id, formData.getAll("fotos_nuevas") as File[]);
   const fotosExistentes = formData.getAll("fotos_existentes") as string[];
@@ -246,7 +271,7 @@ export async function updateProperty(id: string, formData: FormData) {
       descripcion: formData.get("descripcion"),
       tipo,
       operacion,
-      precio: Number(formData.get("precio")),
+      precio,
       moneda: formData.get("moneda") || "USD",
       provincia: formData.get("provincia"),
       ciudad: formData.get("ciudad"),
@@ -263,7 +288,7 @@ export async function updateProperty(id: string, formData: FormData) {
       apto_credito: formData.getAll("apto_credito").includes("true"),
       orientacion: formData.get("orientacion") || null,
       disposicion: formData.get("disposicion") || null,
-      expensas: formData.get("expensas") ? Number(formData.get("expensas")) : null,
+      expensas,
       antiguedad: formData.get("antiguedad") !== null && formData.get("antiguedad") !== "" ? Number(formData.get("antiguedad")) : null,
       estado: formData.get("estado") || null,
       piso: (formData.get("piso") as string)?.trim() || null,
